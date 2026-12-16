@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Try MeetIntel with fictional meetings and evidence-backed search.">
+<meta name="description" content="Search sample meetings or transcribe your own recording in the browser with MeetIntel.">
 <title>MeetIntel | Interactive demo</title>
 <link rel="stylesheet" href="demo.css">
 <script src="demo.js" defer></script>
@@ -11,7 +11,20 @@
 <body>
 <header class="shell masthead"><a class="brand" href="./"><span aria-hidden="true">◈</span> MeetIntel</a><a href="https://github.com/Anujzdv/meetintel">GitHub ↗</a></header>
 <main class="shell">
-<section class="intro"><p class="eyebrow">INTERACTIVE DEMO</p><h1>What did we decide?</h1><p>Explore three fictional release meetings. Track what changed, who owns the next step, and where it was discussed.</p></section>
+<section class="intro"><p class="eyebrow">INTERACTIVE DEMO</p><h1>What did we decide?</h1><p>Explore the sample meetings or bring your own recording. Search what was said and open the original transcript excerpt.</p><button class="primary" id="open-intake" type="button">＋ Add meeting</button></section>
+<section class="panel intake" id="intake" aria-labelledby="intake-heading" hidden>
+<h2 id="intake-heading">Add meeting</h2>
+<p class="intake-help">Transcribe English audio in your browser or paste an existing transcript. Your additions last until you refresh. The first transcription downloads a speech model.</p>
+<form id="intake-form">
+<label for="intake-title">Meeting title (optional)</label><input id="intake-title" maxlength="100" placeholder="Release planning">
+<label for="intake-kind">Add from</label><select id="intake-kind"><option value="file">Audio or video file</option><option value="link">Meeting or recording link</option><option value="text">Transcript text</option></select>
+<div id="intake-file-box"><label for="intake-file">Audio or video file</label><input id="intake-file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov,.webm" aria-describedby="file-limits"><p id="file-limits">Up to 25 MB and 15 minutes. Audio must be playable by your browser.</p></div>
+<div id="intake-link-box" hidden><label for="intake-link">Meeting or recording URL</label><input id="intake-link" type="url" maxlength="2048" placeholder="https://…" aria-describedby="link-help"><p id="link-help">A direct HTTPS recording link can be transcribed if its host allows browser access. Live meeting rooms, YouTube pages, and private links can be saved as references. Paste a transcript below to search their contents.</p></div>
+<div id="intake-text-box" hidden><label for="intake-text">Transcript</label><textarea id="intake-text" rows="4" maxlength="40000" placeholder="Paste meeting notes or a transcript"></textarea></div>
+<div class="intake-actions"><button id="intake-submit" class="primary" type="submit">Transcribe recording</button><button id="save-reference" type="button" hidden>Save link only</button><button id="close-intake" type="button">Close</button></div>
+<p id="intake-status" role="status" aria-live="polite"></p>
+</form>
+</section>
 <div class="workspace">
 <section class="panel search" aria-labelledby="search-heading">
 <h2 id="search-heading">Ask across meetings</h2>
@@ -27,6 +40,6 @@
 <section class="panel transcripts"><h2>Meeting transcripts</h2><div id="transcripts"></div></section>
 <noscript>Enable JavaScript to search the sample meetings and view their sources.</noscript>
 </main>
-<footer class="shell">Search runs in your browser over fictional transcripts. No account or API key required.</footer>
+<footer class="shell">Search and transcription run in your browser. No account or API key required.</footer>
 </body>
 </html>

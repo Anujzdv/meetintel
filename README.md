@@ -2,7 +2,7 @@
 
 MeetIntel turns meeting recordings and transcripts into a searchable workspace. Find decisions across meetings, track owners and deadlines, and open the transcript excerpts behind each answer.
 
-[Try the free live demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). It uses three fictional release meetings and runs keyword search in your browser. You can compare decisions, browse commitments, and open citations without an account or API key. Recording uploads, transcription, hybrid search, and workspace accounts are available in the full application.
+[Try the free live demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). Explore the fictional meetings or use **Add meeting** to transcribe an English recording, paste a transcript, or save a meeting link. Search and transcription run in your browser without an account or API key. Recordings must be browser-decodable and at most 25 MB and 15 minutes. Direct recording URLs must permit cross-origin access. Live meeting rooms and protected pages can be saved as links, with a pasted transcript for searching. Additions last until refresh. The full application adds persistent workspaces, background processing, and hybrid search.
 
 ## Workflow
 
