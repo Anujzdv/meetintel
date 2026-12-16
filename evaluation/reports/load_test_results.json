@@ -1,0 +1,130 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "9576bbab30f77b33c463857a13a082f319b94787",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "api": [
+    {
+      "concurrency": 10,
+      "requests": 10,
+      "chunks": 1000,
+      "seconds": 2.177335082999889,
+      "requests_per_second": 4.592770344848437,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "cpu_core_equivalents": 3.4130479309419086,
+      "p50_ms": 2059.4419579992973,
+      "p95_ms": 2176.809291000609,
+      "p99_ms": 2176.809291000609
+    },
+    {
+      "concurrency": 25,
+      "requests": 25,
+      "chunks": 1000,
+      "seconds": 6.233958916999654,
+      "requests_per_second": 4.010292710114982,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "cpu_core_equivalents": 3.5815120531377795,
+      "p50_ms": 5857.858084000327,
+      "p95_ms": 6223.049458999412,
+      "p99_ms": 6228.403416999754
+    },
+    {
+      "concurrency": 50,
+      "requests": 50,
+      "chunks": 1000,
+      "seconds": 13.682321000000229,
+      "requests_per_second": 3.65435074940861,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "cpu_core_equivalents": 3.5750368669174755,
+      "p50_ms": 10108.591666999928,
+      "p95_ms": 13638.127166000231,
+      "p99_ms": 13653.206666999722
+    }
+  ],
+  "worker": {
+    "meetings": 10,
+    "ready": 10,
+    "seconds": 0.041300875000160886,
+    "meetings_per_second": 242.12562082428147,
+    "ingest_queue_wait": {
+      "p50_ms": 20.571333999214403,
+      "p95_ms": 22.852333000628278,
+      "p99_ms": 22.852333000628278
+    }
+  },
+  "cache": {
+    "backend": "in-memory Redis stub",
+    "requests": 20,
+    "hit_rate": 0.95,
+    "miss_ms": 39.01912499986793,
+    "hit_p50_ms": 0.035833999390888494
+  },
+  "embedding": [
+    {
+      "batch_size": 16,
+      "texts": 300,
+      "seconds": 0.46737608300009015,
+      "texts_per_second": 641.8813690129329,
+      "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    {
+      "batch_size": 32,
+      "texts": 300,
+      "seconds": 0.411929875000169,
+      "texts_per_second": 728.2792975379048,
+      "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    {
+      "batch_size": 64,
+      "texts": 300,
+      "seconds": 0.38325541599988355,
+      "texts_per_second": 782.7678030780683,
+      "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    }
+  ],
+  "chroma": [
+    {
+      "chunks": 1000,
+      "dimensions": 64,
+      "build_seconds": 0.04343708299984428,
+      "index_bytes": 1122764,
+      "queries": 20,
+      "ann_recall@10": 1.0,
+      "p50_ms": 0.19841700031975051,
+      "p95_ms": 0.2605839999887394,
+      "p99_ms": 1.486541000303987
+    },
+    {
+      "chunks": 10000,
+      "dimensions": 64,
+      "build_seconds": 0.5397145409997393,
+      "index_bytes": 6200112,
+      "queries": 20,
+      "ann_recall@10": 1.0,
+      "p50_ms": 0.29658400035259547,
+      "p95_ms": 0.4109999999855063,
+      "p99_ms": 0.9244169996236451
+    },
+    {
+      "chunks": 100000,
+      "dimensions": 64,
+      "build_seconds": 11.543541625000216,
+      "index_bytes": 57537320,
+      "queries": 20,
+      "ann_recall@10": 0.915,
+      "p50_ms": 0.7169999998950516,
+      "p95_ms": 1.239791999978479,
+      "p99_ms": 1.3146659994163201
+    }
+  ],
+  "peak_rss_native": 1265778688,
+  "configuration": "Synthetic local ASGI requests, SQLite and hash encoder; one query per user. Chroma uses 64 dimensional random vectors, not full transcript records. No network LLM, Redis, PostgreSQL or production concurrency claims."
+}

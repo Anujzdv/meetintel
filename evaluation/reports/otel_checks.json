@@ -1,0 +1,15 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "74ad206950b5ff1b264d1d5965ead840485ebcb3",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "spans": 1,
+  "query_data_exported": false,
+  "configuration": "OTLP HTTP to a loopback receiver, one synthetic health request.",
+  "reproduce": "python -m evaluation.otel_smoke"
+}

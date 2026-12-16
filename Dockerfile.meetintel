@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HOME=/models/huggingface XDG_CACHE_HOME=/models/cache \
+    ANONYMIZED_TELEMETRY=False
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements-platform.txt requirements-base.txt ./
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements-platform.txt
+COPY meetintel ./meetintel
+COPY migrations ./migrations
+COPY alembic.ini meetintel_ui.py meetintel_ops.py ./
+COPY .streamlit/config.toml ./.streamlit/config.toml
+COPY core ./core
+COPY utils ./utils
+RUN useradd --create-home --uid 10001 app && mkdir -p /data /models && chown -R app:app /data /models
+USER app
+EXPOSE 8000 8501
+CMD ["uvicorn", "meetintel.api:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

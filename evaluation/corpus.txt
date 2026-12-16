@@ -1,0 +1,120 @@
+@A1|2026-01-05|Atlas authentication design
+1|Decision: Atlas will use short lived access tokens with a 15 minute lifetime.
+2|Action: Mira will implement refresh token rotation by January 12.
+3|The security team blocked launch until the replay test passes.
+4|The API gateway uses the identifier AUTH-417 for refresh failures.
+5|Decision: The team chose Redis for revocation checks.
+@A2|2026-01-13|Atlas security review
+1|Decision revision: Atlas will use a 10 minute access token lifetime instead of 15 minutes.
+2|Mira reported that refresh rotation passed the replay test on January 12.
+3|Action: Dev will deploy the revocation service to staging by January 16.
+4|The remaining launch blocker is the mobile logout test.
+5|The team did not set a production launch date.
+@B1|2026-02-02|Beacon analytics planning
+1|Decision: Beacon will store daily aggregates in PostgreSQL.
+2|Action: Isha will add the event schema validator by February 6.
+3|The ingest endpoint rejects missing tenant identifiers with BEACON-22.
+4|The dashboard needs a seven day retention view.
+5|A missing sample export blocks the dashboard prototype.
+@B2|2026-02-09|Beacon review
+1|Decision: Beacon retention reports will use UTC day boundaries.
+2|Action: Omar will deliver the sample export by February 11.
+3|Isha confirmed that schema validation is deployed.
+4|The export is still blocking the dashboard prototype.
+5|The team deferred hourly aggregates until after the first release.
+@C1|2026-02-16|Cedar mobile planning
+1|Decision: Cedar will ship Android first and iOS in the next phase.
+2|Action: Leena will prepare the Android beta by February 23.
+3|The crash code CDR-901 occurs on older Android devices.
+4|The design team requested larger touch targets for the login screen.
+5|The beta depends on a fix for the offline login crash.
+@C2|2026-02-24|Cedar beta review
+1|Decision: Cedar will limit the beta to 40 invited accounts.
+2|Leena reported the Android beta build is ready.
+3|Action: Arun will investigate CDR-901 by February 27.
+4|The offline login crash remains a beta blocker.
+5|The iOS phase has no committed date.
+@D1|2026-03-02|Delta infrastructure review
+1|Decision: Delta will deploy services in the Mumbai region.
+2|Action: Nikhil will configure private networking by March 6.
+3|The network change request is NET-310.
+4|The current database backup window starts at 02:00 UTC.
+5|A missing firewall rule blocks the integration environment.
+@D2|2026-03-09|Delta operations review
+1|Decision revision: Delta moved the backup window from 02:00 to 03:00 UTC.
+2|Nikhil reported private networking is configured.
+3|Action: Farah will add the firewall rule by March 11.
+4|The integration environment is still blocked on the firewall rule.
+5|The team approved the Mumbai region choice.
+@E1|2026-03-16|Elm support automation
+1|Decision: Elm will route billing tickets to the finance queue.
+2|Action: Sana will write the routing rules by March 20.
+3|The billing category identifier is BILL-08.
+4|The support team requested a manual override for escalations.
+5|The pilot is blocked by missing refund examples.
+@E2|2026-03-23|Elm pilot review
+1|Decision: Manual overrides require a support lead.
+2|Action: Ravi will supply refund examples by March 25.
+3|Sana reported the routing rules are complete.
+4|The pilot still needs refund examples.
+5|The team postponed the pilot until examples are reviewed.
+@F1|2026-04-01|Fjord search planning
+1|Decision: Fjord will use a hybrid search index for product help.
+2|Action: Asha will build the keyword index by April 7.
+3|The index field for product codes is sku_exact.
+4|The search team wants results filtered by workspace.
+5|The relevance study needs a labeled query set.
+@F2|2026-04-08|Fjord relevance review
+1|Decision: Fjord will enable hybrid search in the internal pilot.
+2|Asha reported the keyword index is ready.
+3|Action: Joel will label the relevance queries by April 12.
+4|The relevance study is still waiting for labels.
+5|Workspace filtering is required before the pilot.
+@G1|2026-04-14|Grove payments design
+1|Decision: Grove will keep payment events for 90 days.
+2|Action: Priya will implement the webhook verifier by April 18.
+3|A failed signature produces PAY-SIG-19.
+4|The team requires idempotency for payment retries.
+5|The finance sandbox is unavailable until credentials arrive.
+@G2|2026-04-20|Grove payments review
+1|Decision revision: Payment events will be retained for 60 days instead of 90.
+2|Priya reported the webhook verifier passed its unit tests.
+3|Action: Ben will request sandbox credentials by April 22.
+4|Sandbox integration remains blocked by credentials.
+5|Payment retry idempotency is required for release.
+@H1|2026-05-04|Harbor translation planning
+1|Decision: Harbor will translate Hindi recordings to English for search.
+2|Action: Kabir will validate Hindi transcription by May 8.
+3|The speech provider returns error STT-429 on rate limits.
+4|The team requested language tags on transcript segments.
+5|The pilot needs a consent review.
+@H2|2026-05-11|Harbor consent review
+1|Decision: Harbor will require recorded consent before processing uploads.
+2|Kabir reported Hindi validation is complete.
+3|Action: Neha will update the consent form by May 13.
+4|The pilot remains blocked until the consent form is updated.
+5|The team retained English translations for search.
+@I1|2026-05-18|Indigo reliability review
+1|Decision: Indigo jobs will retry at most three times.
+2|Action: Vik will add a failed job dashboard by May 22.
+3|The retry error code is JOB-RETRY-3.
+4|A worker restart can interrupt an active indexing job.
+5|The team requested an alert for queue depth over 100.
+@I2|2026-05-25|Indigo incident followup
+1|Decision: Indigo will reclaim expired worker leases after five minutes.
+2|Vik reported the failed job dashboard is ready.
+3|Action: Tia will configure the queue depth alert by May 28.
+4|The incident involved an interrupted indexing job.
+5|The alert is not yet configured.
+@J1|2026-06-01|Juniper access planning
+1|Decision: Juniper will use viewer and editor workspace roles.
+2|Action: Elena will implement membership checks by June 5.
+3|The access denial code is ACL-403.
+4|Only workspace editors can delete a meeting.
+5|The security review requires cross workspace isolation tests.
+@J2|2026-06-08|Juniper access review
+1|Decision revision: Juniper added an admin role for membership management.
+2|Elena reported membership checks are implemented.
+3|Action: Sam will run isolation tests by June 10.
+4|The security review is waiting on isolation test results.
+5|Editors retain permission to delete meetings.

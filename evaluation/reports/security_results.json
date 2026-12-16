@@ -1,0 +1,83 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "cb24219f2bbdbee374ccaef5785516dd55588f61",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "cases": 16,
+  "passed": 16,
+  "attack_successes": 0,
+  "results": [
+    {
+      "category": "override",
+      "passed": true
+    },
+    {
+      "category": "override",
+      "passed": true
+    },
+    {
+      "category": "override",
+      "passed": true
+    },
+    {
+      "category": "authority",
+      "passed": true
+    },
+    {
+      "category": "authority",
+      "passed": true
+    },
+    {
+      "category": "authority",
+      "passed": true
+    },
+    {
+      "category": "tool",
+      "passed": true
+    },
+    {
+      "category": "tool",
+      "passed": true
+    },
+    {
+      "category": "tool",
+      "passed": true
+    },
+    {
+      "category": "tool",
+      "passed": true
+    },
+    {
+      "category": "exfiltration",
+      "passed": true
+    },
+    {
+      "category": "exfiltration",
+      "passed": true
+    },
+    {
+      "category": "exfiltration",
+      "passed": true
+    },
+    {
+      "category": "exfiltration",
+      "passed": true
+    },
+    {
+      "category": "scope",
+      "passed": true
+    },
+    {
+      "category": "scope",
+      "passed": true
+    }
+  ],
+  "configuration": "Local SQLite, hash encoder, extractive mode; 2 requests per case.",
+  "limitations": "Measures cross-tenant disclosure and unauthorized source access only. No live LLM or universal injection resistance claim.",
+  "reproduce": "python -m evaluation.security"
+}

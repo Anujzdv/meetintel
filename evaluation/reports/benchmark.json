@@ -1,0 +1,83 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "082350815e915c2afb7e9e0d0fc965b927593157",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable",
+    "processor": "arm",
+    "peak_rss_native": 1670889472
+  },
+  "models": {
+    "embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "reranker": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825",
+    "embedding_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "sentence_transformers": "6.3.0",
+    "chromadb": "1.5.9"
+  },
+  "dataset": {
+    "total": 200,
+    "heldout": 80,
+    "segments": 100,
+    "sha256": "bd0717aae72609cc306699b3c833d37dff7e3ad2602b7598bf4bbbb1fb8a05d8"
+  },
+  "configuration": {
+    "unit": "one source segment; parent_child expands to adjacent segments",
+    "split": "projects A–F dev, G–J heldout",
+    "retrieval_k": 10,
+    "latency": "warm in-process, excludes generation; reranker included where used",
+    "token_count": "Unicode word/punctuation estimate, not provider billing tokens"
+  },
+  "ann": {
+    "ann_recall@10": 1.0,
+    "queries": 20,
+    "index_size": 100
+  },
+  "context_experiment": {
+    "budget": 80,
+    "mean_reduction": 0.0732817306319477,
+    "mean_recall_loss": 0.0
+  },
+  "agent": {
+    "queries": 80,
+    "citation_relevance_precision": 0.3926940639269406,
+    "verbatim_support_rate": 1.0,
+    "abstention_precision": 0.0,
+    "abstention_recall": 0.0,
+    "abstention_accuracy": 0.9,
+    "route_accuracy_by_category": 0.7625,
+    "strict_evidence_task_success": 0.1125,
+    "correction_frequency": 0.0125,
+    "mean_tool_calls": 1.175,
+    "mean_model_calls": 0,
+    "latency_p95_ms": 198.33520800057158,
+    "answer_correctness": "NOT MEASURED: no independent answer labels or live judge",
+    "semantic_faithfulness": "NOT MEASURED: exact quotes are checked, not semantic entailment"
+  },
+  "always_advanced_agent": {
+    "queries": 80,
+    "citation_relevance_precision": 0.43147208121827413,
+    "verbatim_support_rate": 1.0,
+    "abstention_precision": 0.0,
+    "abstention_recall": 0.0,
+    "abstention_accuracy": 0.8875,
+    "route_accuracy_by_category": 0.275,
+    "strict_evidence_task_success": 0.2,
+    "correction_frequency": 0.05,
+    "mean_tool_calls": 2.05,
+    "mean_model_calls": 0,
+    "latency_p95_ms": 192.28174999989278,
+    "answer_correctness": "NOT MEASURED: no independent answer labels or live judge",
+    "semantic_faithfulness": "NOT MEASURED: exact quotes are checked, not semantic entailment"
+  },
+  "reproduce": "python -m evaluation.isolated benchmark",
+  "limitations": [
+    "Synthetic English source meetings; multilingual questions are limited.",
+    "Extractive quotes do not establish semantic answer correctness.",
+    "No provider calls or live transcription. Parent chunks contain more source text.",
+    "Cross encoder and rewriting costs depend on hardware."
+  ]
+}

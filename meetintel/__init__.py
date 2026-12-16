@@ -1,0 +1,1 @@
+"""MeetIntel application package."""

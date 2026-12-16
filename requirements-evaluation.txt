@@ -1,0 +1,5 @@
+-r requirements-base.txt
+chromadb==1.5.9
+langchain-chroma==1.2.0
+langchain-huggingface==1.3.0
+langchain-text-splitters==1.2.0

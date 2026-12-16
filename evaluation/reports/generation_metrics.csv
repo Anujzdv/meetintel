@@ -1,0 +1,15 @@
+metric,value
+queries,80
+citation_relevance_precision,0.3926940639269406
+verbatim_support_rate,1.0
+abstention_precision,0.0
+abstention_recall,0.0
+abstention_accuracy,0.9
+route_accuracy_by_category,0.7625
+strict_evidence_task_success,0.1125
+correction_frequency,0.0125
+mean_tool_calls,1.175
+mean_model_calls,0
+latency_p95_ms,198.33520800057158
+answer_correctness,NOT MEASURED: no independent answer labels or live judge
+semantic_faithfulness,"NOT MEASURED: exact quotes are checked, not semantic entailment"

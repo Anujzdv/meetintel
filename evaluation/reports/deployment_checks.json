@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "1f79feba744ae2f8a687237a140263a7414a9908",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "checks": {
+    "readiness": true,
+    "registration": true,
+    "upload": true,
+    "worker_published": true,
+    "query": true,
+    "citations": true,
+    "execution_trace": true,
+    "tenant_isolation": true,
+    "delete_queued": true
+  },
+  "configuration": "Local HTTP API and worker; real configured embeddings and vector service. Synthetic text, extractive query; no speech or generation provider.",
+  "reproduce": "python -m evaluation.smoke --api http://127.0.0.1:8000",
+  "limitations": "Creates test accounts. Does not verify live providers or production deployment."
+}

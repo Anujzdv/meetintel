@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try MeetIntel with fictional meetings and evidence-backed search.">
+<title>MeetIntel | Interactive demo</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="shell masthead"><a class="brand" href="./"><span aria-hidden="true">◈</span> MeetIntel</a><a href="https://github.com/Anujzdv/AI-Meeting-Assistant">GitHub ↗</a></header>
+<main class="shell">
+<section class="intro"><p class="eyebrow">INTERACTIVE DEMO</p><h1>What did we decide?</h1><p>Explore three fictional release meetings. Track what changed, who owns the next step, and where it was discussed.</p></section>
+<div class="workspace">
+<section class="panel search" aria-labelledby="search-heading">
+<h2 id="search-heading">Ask across meetings</h2>
+<form id="search"><label for="question">Question</label><div class="input-row"><input id="question" name="question" maxlength="200" required placeholder="What changed about the rollout?"><button class="primary">Search</button></div><label for="meeting">Meeting scope</label><select id="meeting" name="meeting"><option value="">All meetings</option></select></form>
+<div class="prompts" aria-label="Suggested questions"><button type="button">Compare rollout decisions</button><button type="button">Who owns monitoring?</button><button type="button">What blocked the rollout?</button></div>
+<div class="results" id="results" aria-live="polite"><p>Ask a question to find matching transcript excerpts.</p></div>
+</section>
+<div class="side">
+<section class="panel"><h2>Decision timeline</h2><ol id="timeline"></ol></section>
+<section class="panel"><h2>Commitments</h2><ul id="commitments"></ul></section>
+</div>
+</div>
+<section class="panel transcripts"><h2>Meeting transcripts</h2><div id="transcripts"></div></section>
+<noscript>Enable JavaScript to search the sample meetings and view their sources.</noscript>
+</main>
+<footer class="shell">Search runs in your browser over fictional transcripts. No account or API key required.</footer>
+</body>
+</html>

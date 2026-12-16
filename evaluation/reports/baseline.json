@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "cb24219f2bbdbee374ccaef5785516dd55588f61",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "baseline_source_commit": "8ff7cdb1990724837b3b0fb3bbbdc6ebabca7969",
+  "configuration": {
+    "model": "all-MiniLM-L6-v2",
+    "chunk_size_chars": 500,
+    "overlap_chars": 50,
+    "retrieval": "original Chroma dense, top 10 chunks",
+    "mapping": "recall counts unique source segments covered by top K chunks; precision and rank use binary chunk relevance",
+    "scope": "heldout projects G\u2013J; synthetic corpus concatenated"
+  },
+  "retrieval": {
+    "queries": 80,
+    "answerable": 72,
+    "mrr@10": 0.7762896825396826,
+    "ndcg@10": 0.7127133631066112,
+    "precision@1": 0.6527777777777778,
+    "precision@10": 0.10833333333333334,
+    "precision@3": 0.3194444444444444,
+    "precision@5": 0.20555555555555557,
+    "recall@1": 0.6203703703703703,
+    "recall@10": 0.9652777777777778,
+    "recall@3": 0.8680555555555556,
+    "recall@5": 0.9305555555555556,
+    "latency_p50_ms": 5.48008299938374,
+    "latency_p95_ms": 6.330541999886918
+  },
+  "generation": "NOT MEASURED: no provider calls",
+  "context_tokens": {
+    "mean_estimated_top_4": 353.225,
+    "queries": 80
+  },
+  "reproduce": "python -m evaluation.isolated baseline"
+}

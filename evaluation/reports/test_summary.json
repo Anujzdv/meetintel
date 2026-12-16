@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "1f79feba744ae2f8a687237a140263a7414a9908",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "collected": 159,
+  "results": {
+    "passed": 158,
+    "skipped": 1
+  },
+  "categories": {
+    "end_to_end_in_process": {
+      "collected": 10,
+      "passed": 10
+    },
+    "integration": {
+      "collected": 47,
+      "passed": 47
+    },
+    "live_provider": {
+      "collected": 1,
+      "skipped": 1
+    },
+    "security": {
+      "collected": 46,
+      "passed": 46
+    },
+    "unit": {
+      "collected": 55,
+      "passed": 55
+    }
+  },
+  "coverage": {
+    "covered_lines": 1499,
+    "num_statements": 1722,
+    "percent_covered": 84.42922374429224,
+    "percent_covered_display": "84",
+    "missing_lines": 223,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.0499419279907,
+    "percent_statements_covered_display": "87",
+    "num_branches": 468,
+    "num_partial_branches": 90,
+    "covered_branches": 350,
+    "missing_branches": 118,
+    "percent_branches_covered": 74.78632478632478,
+    "percent_branches_covered_display": "75"
+  },
+  "configuration": "pytest on meetintel; line and branch coverage. Categories are exclusive; end-to-end cases use the in-process API and worker with test encoders. A separate local HTTP smoke test exercises real services.",
+  "reproduce": "python -m pytest tests --cov=meetintel --cov-branch --cov-report=json:evaluation/reports/coverage.json --junitxml=evaluation/reports/junit.xml && python -m evaluation.test_report"
+}

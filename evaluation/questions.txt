@@ -1,0 +1,200 @@
+factual|How long was the original Atlas access token valid?|A1.1
+factual|Who owned refresh token rotation?|A1.2
+factual|What prevented the initial Atlas launch?|A1.3
+exact|What does AUTH-417 identify?|A1.4
+factual|Which store did Atlas select for revocation checks?|A1.5
+conflict|How did the access token lifetime change?|A1.1,A2.1
+cross|Which Atlas launch test passed and which remained blocked?|A2.2,A2.4
+factual|When was Dev expected to deploy to staging?|A2.3
+unanswerable|Who approved the Atlas production launch date?|
+multi|Was the original refresh rotation deadline met according to the review?|A1.2,A2.2
+multilingual|Atlas ka mobile logout blocker kya tha?|A2.4
+multilingual|Quel système Atlas utilise pour vérifier la révocation ?|A1.5
+followup|What was Dev's next step after Mira's replay test?|A2.2,A2.3
+cross|Compare the token lifetime with the final launch readiness.|A1.1,A2.1,A2.4,A2.5
+exact|Which team reported the replay test result?|A2.2
+unanswerable|How much did the Atlas security audit cost?|
+factual|Did Atlas commit to a production date?|A2.5
+multi|Which change must be deployed to support the chosen revocation store?|A1.5,A2.3
+multilingual|¿Qué prueba seguía bloqueando el lanzamiento de Atlas?|A2.4
+conflict|Was the 15 minute lifetime still current at the review?|A1.1,A2.1
+factual|Where are Beacon daily aggregates stored?|B1.1
+factual|Who was assigned the schema validator?|B1.2
+exact|What does BEACON-22 reject?|B1.3
+factual|What time range does the dashboard retention view cover?|B1.4
+cross|What blocked the prototype at planning and review?|B1.5,B2.4
+factual|Which day boundary does retention reporting use?|B2.1
+factual|When was the sample export due?|B2.2
+multi|Which completed work contrasts with the outstanding export?|B2.3,B2.4
+unanswerable|How many events does Beacon ingest each second?|
+multilingual|Beacon ka sample export kaun dega?|B2.2
+multilingual|¿Cuándo se añadirá la agregación por hora?|B2.5
+multilingual|Quelle base stocke les agrégats quotidiens ?|B1.1
+followup|After Isha deployed validation, what remained blocked?|B2.3,B2.4
+cross|How did the planned retention view relate to the UTC decision?|B1.4,B2.1
+exact|Which identifier is returned for missing tenant IDs?|B1.3
+unanswerable|What was Beacon's measured dashboard latency?|
+factual|What was postponed until after Beacon's first release?|B2.5
+multi|Who owned the validator and who owned the missing export?|B1.2,B2.2
+cross|Was schema validation finished when the prototype was blocked?|B2.3,B2.4
+unanswerable|Which PostgreSQL version did Beacon deploy?|
+factual|Which mobile platform was scheduled first for Cedar?|C1.1
+factual|Who prepared the Android beta?|C1.2
+exact|Which devices show CDR-901?|C1.3
+factual|What change did design request for login?|C1.4
+factual|How large was the Cedar beta invitation limit?|C2.1
+cross|Was the beta build ready even though the login crash remained?|C2.2,C2.4
+factual|Who investigated the Cedar crash?|C2.3
+factual|Was an iOS date committed?|C2.5
+unanswerable|What was the iOS beta acceptance rate?|
+multilingual|Cedar ka beta kitne accounts tak limited tha?|C2.1
+multilingual|¿Qué plataforma sale primero en Cedar?|C1.1
+multilingual|Quel défaut bloque la bêta mobile ?|C1.5
+followup|After Leena finished the build, what did Arun take on?|C2.2,C2.3
+cross|Compare the original beta dependency with its review status.|C1.5,C2.4
+factual|Did Cedar set a beta invitation limit at the review?|C2.1
+unanswerable|Which app store account published Cedar iOS?|
+multi|Who owned beta preparation and the crash investigation?|C1.2,C2.3
+exact|Which issue was assigned to Arun?|C2.3
+cross|What is known about Android readiness versus iOS scheduling?|C2.2,C2.5
+unanswerable|Was the Android build ready before the original deadline?|
+factual|Which region did Delta select?|D1.1
+factual|Who owned private networking?|D1.2
+exact|What is NET-310?|D1.3
+conflict|What was Delta's original and revised backup time?|D1.4,D2.1
+factual|What blocked the integration environment initially?|D1.5
+factual|Who was assigned the firewall rule?|D2.3
+cross|Which network task was done and which remained blocked?|D2.2,D2.4
+factual|Was the Mumbai choice approved?|D2.5
+unanswerable|What was Delta's monthly Mumbai cloud bill?|
+multilingual|Delta ka backup window ab kab shuru hota hai?|D2.1
+multilingual|¿Quién debía añadir la regla de firewall?|D2.3
+multilingual|Dans quelle région les services seront-ils déployés ?|D1.1
+followup|After private networking was configured, what was still missing?|D2.2,D2.4
+cross|Which networking action was due first, and when?|D1.2,D2.3
+exact|Which request identifier belongs to the network change?|D1.3
+unanswerable|What CIDR range did Delta allocate?|
+multi|Who configured the network and who owned the remaining firewall rule?|D2.2,D2.3
+conflict|Did the backup window move earlier or later?|D1.4,D2.1
+cross|Which infrastructure decision was reaffirmed at operations review?|D1.1,D2.5
+cross|Did private networking move from planned to configured?|D1.2,D2.2
+factual|Where should Elm billing tickets be routed?|E1.1
+factual|Who was writing the routing rules?|E1.2
+exact|What identifier denotes the billing category?|E1.3
+factual|What override did support request?|E1.4
+factual|Who may approve a manual override?|E2.1
+factual|Who was to provide refund examples and by when?|E2.2
+cross|Were routing rules complete when the pilot was postponed?|E2.3,E2.5
+multi|Why was the pilot postponed after routing rules were complete?|E2.3,E2.4,E2.5
+unanswerable|How many billing tickets did Elm route in the pilot?|
+multilingual|Elm mein manual override kaun kar sakta hai?|E2.1
+multilingual|¿Qué faltaba para el piloto de Elm?|E2.4
+multilingual|À quelle équipe vont les tickets de facturation ?|E1.1
+followup|After Sana finished the rules, what did the pilot still need?|E2.3,E2.4
+cross|What changed from the request for overrides to the approval rule?|E1.4,E2.1
+exact|Which category uses BILL-08?|E1.3
+unanswerable|What was the average refund resolution time?|
+multi|Who owned rules and who supplied the missing examples?|E1.2,E2.2
+factual|What condition did Elm set for restarting the pilot?|E2.5
+cross|What blocked the pilot in both meetings?|E1.5,E2.4
+factual|Could any support agent approve an override?|E2.1
+factual|What search strategy did Fjord choose?|F1.1
+factual|Who was assigned the keyword index?|F1.2
+exact|Which index field stores exact product codes?|F1.3
+factual|What scope filter did the search team request?|F1.4
+factual|What input was missing for the relevance study?|F1.5
+factual|Where was hybrid search first enabled?|F2.1
+factual|Who was to label the relevance queries?|F2.3
+cross|Was the keyword index ready before the relevance labels?|F2.2,F2.4
+unanswerable|What NDCG did Fjord achieve in the pilot?|
+multilingual|Fjord ka keyword index kisne banaya?|F1.2
+multilingual|¿Qué filtro era obligatorio antes del piloto?|F2.5
+multilingual|Quel champ contient les codes produits exacts ?|F1.3
+followup|After Asha finished the index, what was Joel asked to do?|F2.2,F2.3
+cross|How did workspace filtering move from a request to a requirement?|F1.4,F2.5
+exact|What is sku_exact used for?|F1.3
+unanswerable|Which embedding model did Fjord benchmark?|
+multi|What two prerequisites affected the relevance study and pilot?|F2.4,F2.5
+factual|Was the study waiting on labels at review?|F2.4
+cross|Who delivered the index and who owned labeling?|F2.2,F2.3
+cross|Was workspace filtering optional for the pilot?|F1.4,F2.5
+factual|How long did Grove initially retain payment events?|G1.1
+factual|Who owned the webhook verifier?|G1.2
+exact|What error indicates a failed payment signature?|G1.3
+factual|What property is required for payment retries?|G1.4
+conflict|What retention period replaced 90 days?|G1.1,G2.1
+factual|What did the verifier pass?|G2.2
+factual|Who was assigned sandbox credentials?|G2.3
+cross|Why was sandbox integration still blocked after the verifier tests?|G2.2,G2.4
+unanswerable|What was the payment processing fee?|
+multilingual|Grove ke payment events ab kitne din rakhenge?|G2.1
+multilingual|¿Qué requisito tienen los reintentos de pago?|G2.5
+multilingual|Quel code signale une signature invalide ?|G1.3
+followup|After Priya passed the tests, what did Ben need to request?|G2.2,G2.3
+cross|Compare the original sandbox problem with the review blocker.|G1.5,G2.4
+exact|Which payment failure uses PAY-SIG-19?|G1.3
+unanswerable|Which bank supplied the sandbox credentials?|
+multi|Which owner handled verification and which owned credentials?|G1.2,G2.3
+factual|Was retry idempotency required for release?|G2.5
+cross|How did retention and release requirements evolve at review?|G2.1,G2.5
+factual|Was idempotency waived for Grove's release?|G2.5
+factual|Which language did Harbor translate recordings into?|H1.1
+factual|Who validated Hindi transcription?|H1.2
+exact|What does STT-429 mean?|H1.3
+factual|What metadata did the team request on transcript segments?|H1.4
+factual|What must be recorded before uploads are processed?|H2.1
+factual|Who owned the consent form update?|H2.3
+cross|Was Hindi validation complete while the pilot remained blocked?|H2.2,H2.4
+multi|Why could Harbor not start the pilot after language validation?|H2.2,H2.3,H2.4
+unanswerable|What percentage of Hindi words were transcribed correctly?|
+multilingual|Harbor mein consent form kaun update karega?|H2.3
+multilingual|¿Por qué sigue bloqueado el piloto de Harbor?|H2.4
+multilingual|Quelle langue est conservée pour la recherche ?|H2.5
+followup|After Kabir completed validation, what remained to be updated?|H2.2,H2.3
+cross|Did the consent review change the English search translation choice?|H1.1,H2.5
+exact|Which speech error indicates a rate limit?|H1.3
+unanswerable|How long will Harbor keep raw recordings?|
+multi|What was requested for language tracking and who validated Hindi?|H1.4,H2.2
+factual|When was Neha's consent update due?|H2.3
+cross|What consent concern appeared in planning and review?|H1.5,H2.1
+cross|Did the consent review remove English translations?|H1.1,H2.5
+factual|How many retries did Indigo allow?|I1.1
+factual|Who owned the failed job dashboard?|I1.2
+exact|What is JOB-RETRY-3 associated with?|I1.3
+factual|What queue depth triggers the requested alert?|I1.5
+factual|When will Indigo reclaim expired worker leases?|I2.1
+factual|Who was assigned the queue alert?|I2.3
+cross|Which reliability tool was ready and which was not configured?|I2.2,I2.5
+multi|What failure motivated the lease recovery decision?|I1.4,I2.1,I2.4
+unanswerable|How many jobs were lost in the Indigo incident?|
+multilingual|Indigo mein expired lease kab reclaim hogi?|I2.1
+multilingual|¿Quién configurará la alerta de la cola?|I2.3
+multilingual|Quel composant a été interrompu pendant l’incident ?|I2.4
+followup|After Vik's dashboard was ready, what remained unconfigured?|I2.2,I2.5
+cross|How did worker interruption show up in the incident?|I1.4,I2.4
+exact|Which retry code contains the maximum attempt count?|I1.1,I1.3
+unanswerable|What was the average queue wait during the incident?|
+multi|Who owned the dashboard and who owned the alert?|I1.2,I2.3
+factual|When was Tia's alert work due?|I2.3
+cross|Which incident recovery rule was introduced after the restart risk?|I1.4,I2.1
+factual|What processing stage was interrupted in the incident?|I2.4
+factual|Which workspace roles did Juniper initially choose?|J1.1
+factual|Who owned membership checks?|J1.2
+exact|What does ACL-403 indicate?|J1.3
+factual|Who may delete a Juniper meeting?|J1.4
+conflict|Which role was added after the original role decision?|J1.1,J2.1
+factual|Who ran the planned isolation tests?|J2.3
+cross|Was the security review complete after membership checks were implemented?|J2.2,J2.4
+multi|Who implemented membership checks and who was assigned isolation tests?|J1.2,J2.3
+unanswerable|How many workspaces did Juniper have in production?|
+multilingual|Juniper mein meeting delete kaun kar sakta hai?|J1.4
+multilingual|¿Qué rol administra las membresías?|J2.1
+multilingual|Quel code signale un refus d’accès ?|J1.3
+followup|After Elena implemented checks, what did Sam need to run?|J2.2,J2.3
+cross|Did editors lose deletion rights when admin was added?|J1.4,J2.1,J2.5
+exact|Which security test is required for workspace isolation?|J1.5
+unanswerable|What password hashing algorithm did Juniper deploy?|
+multi|What evidence was still needed to complete the security review?|J1.5,J2.4
+factual|What responsibility does the new admin role have?|J2.1
+cross|Compare the original deletion rule with the access review outcome.|J1.4,J2.5
+factual|Can a viewer delete a Juniper meeting?|J1.1,J1.4,J2.5

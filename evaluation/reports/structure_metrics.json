@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "logical_cpus": 10,
+    "git_commit": "cb24219f2bbdbee374ccaef5785516dd55588f61",
+    "cpu_model": "unavailable",
+    "ram_bytes": "unavailable"
+  },
+  "samples": 24,
+  "metrics": {
+    "action": {
+      "gold": 8,
+      "predicted": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "decision": {
+      "gold": 6,
+      "predicted": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "blocker": {
+      "gold": 2,
+      "predicted": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "action_fields": {
+      "samples": 8,
+      "owner_accuracy": 1.0,
+      "due_date_accuracy": 1.0
+    }
+  },
+  "configuration": "Explicit prefixed annotations; no model calls. Free-form extraction is not evaluated.",
+  "reproduce": "python -m evaluation.structure"
+}
