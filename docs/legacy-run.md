@@ -10,3 +10,11 @@ streamlit run app.py
 ~~~
 
 The API-key-enabled legacy transcription and summarization behavior is separate from the MeetIntel workspace UI in the root README.
+
+## Original interface screenshots
+
+![Original recording upload page](screenshots/workspace-crop-v2.png)
+
+![Original simulated workflow](screenshots/workflow-crop-v2.png)
+
+![Original sample meeting and chat](screenshots/notes-and-chat-crop-v2.png)

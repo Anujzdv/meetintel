@@ -1,10 +1,43 @@
-# MeetIntel
+# MeetIntel — Meeting Intelligence & Decision Tracking
 
-MeetIntel turns meeting transcripts into searchable workspace knowledge. It tracks decisions and action items across meetings, keeps transcript revisions, and answers questions with quoted source evidence.
+MeetIntel turns meeting recordings and transcripts into a searchable workspace. Find decisions across meetings, track owners and deadlines, and open the transcript excerpts behind each answer.
 
-The repository also retains the original Streamlit demo in [app.py](app.py) and its screenshots. Run the new multi-user platform with [meetintel_ui.py](meetintel_ui.py).
+[Try the free live demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). It uses three fictional release meetings and runs keyword search in your browser. You can compare decisions, browse commitments, and open citations without an account or API key. Recording uploads, transcription, hybrid search, and workspace accounts are available in the full application.
 
-[Open the free MeetIntel demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). Browse fictional meetings, compare decisions and open the transcript behind each search result. The public demo uses browser-based keyword search. It requires no account, uploads or API key.
+## Workflow
+
+The diagram shows the full MeetIntel application.
+
+~~~mermaid
+flowchart LR
+    subgraph Ingest["Process a meeting"]
+        A["Upload a recording or transcript"] --> B["FastAPI queues a job"]
+        B --> C["Worker transcribes audio and splits text into excerpts"]
+        C --> D["Store the transcript and extract decision and action records"]
+        D --> E["Index excerpts and publish the transcript version"]
+    end
+    subgraph Ask["Ask across meetings"]
+        F["Ask a question in Streamlit"] --> G["LangGraph runs keyword and semantic search"]
+        G --> H["Rank results and verify source quotes"]
+        H --> I["Return an answer with transcript citations"]
+    end
+    E --> G
+~~~
+
+FastAPI checks workspace access before accepting uploads or answering questions. The worker retries failed jobs and publishes a new transcript version after indexing succeeds. Retrieval combines dense embeddings with BM25 and can rerank results or run an additional search on complex questions. Decision and action records keep their original sources. Possible changes and contradictions are flagged for review.
+
+## What changed from the original AI Meeting Assistant
+
+| Area | Original AI Meeting Assistant | MeetIntel |
+| --- | --- | --- |
+| Main purpose | Summarize a recording and ask questions about its transcript | Search across meetings and track decisions and commitments |
+| Search | Vector search over a single meeting | Workspace search combining keywords and meaning, with optional reranking |
+| Decisions | Key decisions appeared in meeting notes | Persistent decision history with source excerpts and possible contradictions flagged for review |
+| Follow-ups | Action items appeared in the summary | Owners, deadlines, and status history are stored in the workspace |
+| Processing | The Streamlit app coordinated analysis | FastAPI accepts uploads and an independent worker processes retryable jobs |
+| Access | Single-user Streamlit workflow | Separate workspaces with viewer, editor, and admin roles |
+
+The [legacy Streamlit demo and screenshots](docs/legacy-run.md) are kept for reference.
 
 ## Live demo screenshots
 
@@ -16,108 +49,46 @@ The repository also retains the original Streamlit demo in [app.py](app.py) and 
 
 ![Three search results with citations and the highlighted excerpt in the original transcript](docs/screenshots/meetintel-live-citations.jpg)
 
-## Run locally
+## Run the full application locally
 
-Requires Python 3.11 and FFmpeg for audio/video uploads. Text transcript uploads work without FFmpeg or provider API keys. The first model use downloads the multilingual embedding model from Hugging Face.
+Use Python 3.11. FFmpeg is required for audio and video files. Text uploads and excerpt-based answers work without provider keys. The first search or indexing run may download the embedding model.
 
 ~~~bash
 python3.11 -m venv .venv-meetintel
 source .venv-meetintel/bin/activate
 python -m pip install --upgrade pip
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-platform.txt
 python -m meetintel init-dev
 python -m alembic upgrade head
 ~~~
 
-Run each process in its own terminal from the repository root:
+Activate the same virtual environment in each terminal, then start the services from the repository root.
 
-~~~bash
-uvicorn meetintel.api:app --host 127.0.0.1 --port 8000 --no-access-log
-~~~
+| Service | Command |
+| --- | --- |
+| API | `uvicorn meetintel.api:app --host 127.0.0.1 --port 8000 --no-access-log` |
+| Worker | `python -m meetintel.worker` |
+| UI | `streamlit run meetintel_ui.py --server.address 127.0.0.1` |
 
-~~~bash
-python -m meetintel.worker
-~~~
+Open [the local workspace](http://127.0.0.1:8501), create a workspace, then select **Add meeting → Try a fictional sample → Add sample meetings**. When the jobs finish, open **Dashboard** or **Ask**.
 
-~~~bash
-streamlit run meetintel_ui.py
-~~~
+### Runtime options
 
-Open http://localhost:8501 and create a workspace. The default local setup uses SQLite, a SQL-backed exact vector fallback, and local rate limits. You can try the fictional sample meetings without API keys.
+- **Local storage.** SQLite and exact vector search are the defaults. The [Compose stack](compose.yaml) adds PostgreSQL, Redis, and a private Chroma server.
+- **Transcription.** English audio uses local Whisper. Hinglish audio uses Sarvam and requires `SARVAM_API_KEY`.
+- **Model options.** Excerpt-based answers are the default. Mistral generation is opt-in and requires `MISTRAL_API_KEY`. Set `MEETINTEL_EXTRACT_WITH_MODEL=1` to enable model-based extraction from transcripts. The default extractor reads explicit decision and action annotations.
+- **Settings.** Use the ignored `.meetintel.env` file for local configuration. The [example file](.meetintel.env.example) lists available settings. Keep provider keys and signing secrets out of Git.
 
-Optional settings go in the ignored .meetintel.env file. Model backed meeting extraction is disabled by default; set MEETINTEL_EXTRACT_WITH_MODEL=1 and configure MISTRAL_API_KEY to enable it. The opt-in mode validates all extracted quotes against the transcript and limits the number and size of provider requests. Hinglish speech transcription uses SARVAM_API_KEY; English audio transcription uses Whisper locally. Do not commit .meetintel.env or provider credentials.
+### Docker Compose and operations
 
-The /metrics endpoint requires the separate MEETINTEL_METRICS_TOKEN generated by init-dev. It is disabled when the token is unset. Optional input/output cost settings are USD per million provider tokens. The API uses a small Chroma v2 HTTP adapter; keep the Chroma server on a private network and review the dependency findings in [the security report](docs/SECURITY.md) before any public deployment. Default model IDs include immutable revisions. Pin custom models as repository@revision and create a new transcript version when changing the embedding model.
+After creating `.meetintel.env` with `python -m meetintel init-dev`, run `docker compose up --build` and open the UI on port 8501. The Compose configuration was validated locally. Container startup and PostgreSQL and Redis integration remain unverified. Resolve the Chroma advisory in the [security review](docs/SECURITY.md) before exposing a deployment.
 
-For the local operator dashboard, run:
+For local metrics, run `streamlit run meetintel_ops.py --server.address 127.0.0.1 --server.port 8502`. The metrics endpoint uses a separate operator token. The [architecture guide](docs/ARCHITECTURE.md) covers storage, index publication, retries, and deployment. For optional tracing, install `requirements-otel.txt` and configure `MEETINTEL_OTEL_ENDPOINT`.
 
-~~~bash
-streamlit run meetintel_ops.py --server.address 127.0.0.1 --server.port 8502
-~~~
+## Evaluation and engineering notes
 
-Open http://localhost:8502. This view reads the operator token from the local
-configuration and displays aggregate metrics. Keep it on loopback.
+The [benchmark report](evaluation/reports/benchmark_report.md) covers the original baseline, retrieval experiments, and synthetic load runs. The documented regression run passed 158 tests and skipped one optional live provider check. See the [test summary](evaluation/reports/test_summary.json) and [security review](docs/SECURITY.md) for scope and limitations.
 
-Optional request tracing: install requirements-otel.txt, then set
-MEETINTEL_OTEL_ENDPOINT to a trusted OTLP HTTP traces endpoint such as
-http://127.0.0.1:4318/v1/traces. The API exports method and status only; it
-does not export request bodies, paths or query strings. Run
-python -m evaluation.otel_smoke to check a local receiver.
+Install `requirements-dev.txt` in the platform environment and run `python -m pytest tests`. GitHub Actions is configured to run lint, tests, security scans, and an image build. The isolated baseline and Chroma benchmarks use a separate environment with `requirements-evaluation.txt`. Reproduction commands are in the benchmark report.
 
-## Docker Compose
-
-Install Docker Desktop, then generate a local JWT secret and start the stack:
-
-~~~bash
-python -m meetintel init-dev
-docker compose up --build
-~~~
-
-Open http://localhost:8501. Compose runs the API, Streamlit, a SQL leased-job worker, PostgreSQL, Redis, and a separately hosted Chroma server. Data and downloaded models use named volumes. Local ports bind to loopback. Change the development-only PostgreSQL password before sharing or deploying the stack. Put production secrets in the host's secret manager and put TLS/authentication at a reverse proxy; Chroma and Redis stay private on the Compose network.
-
-The API uses PostgreSQL as its business-data source of truth. Chroma is a derived, rebuildable search index. SQL index events are committed with the transcript; the worker publishes embeddings and only then marks a version current. Retries are idempotent by stable segment IDs. A version not yet indexed is never returned as current evidence. There is no distributed transaction across SQL, Chroma and Redis. The deployment uses a separate Chroma service because API/worker processes share one index. See the [Chroma Docker guidance](https://cookbook.chromadb.dev/running/running-chroma/).
-
-## What it does
-
-- Workspace authentication, Argon2 password hashing, JWT and viewer/editor/admin roles.
-- Tenant-scoped uploads, duplicate detection, jobs, retrieval caches and conversations.
-- Background transcription, transcript segmentation, explicit evidence annotations and retryable indexing.
-- Immutable transcript versions, optimistic revisions, reindex jobs, and linked decision histories.
-- Dense and BM25 retrieval fused with reciprocal rank fusion; optional reranking, query expansion and diversity selection.
-- A bounded LangGraph query flow with deterministic evidence checks and quoted citations. Extractive answers run with no provider key; Mistral generation is explicit opt-in.
-- Manual action status and deadline history. Potential decision changes, contradictions, deadline changes and recurring blockers are flagged for human review. The system never marks work complete or supersedes a decision from a similarity match alone.
-- Prometheus endpoint, request IDs, audit events, health checks, migrations and a Streamlit workspace.
-
-## Evaluation and tests
-
-Synthetic labeled fixtures are under [evaluation](evaluation). Reports include the original implementation baseline, retrieval ablations, deterministic agent checks, load results, security scans, and test results. Read [the benchmark report](evaluation/reports/benchmark_report.md) before using any performance number. All numbers are hardware and fixture specific; provider generation quality and production traffic are not claimed.
-
-See the [architecture](docs/ARCHITECTURE.md), [engineering decisions](docs/DECISIONS.md),
-[implementation progress](docs/PROGRESS.md), and [verified resume bullets](docs/RESUME_METRICS.md).
-
-~~~bash
-ruff check meetintel meetintel_ui.py meetintel_ops.py evaluation tests migrations
-ruff format --check meetintel meetintel_ui.py meetintel_ops.py evaluation tests migrations
-mypy --follow-imports=silent --ignore-missing-imports meetintel/schemas.py meetintel/config.py meetintel/ops_metrics.py meetintel/telemetry.py
-python -m pytest tests --cov=meetintel --cov-branch --cov-report=term
-python -m evaluation.isolated baseline
-python -m evaluation.isolated benchmark
-python -m evaluation.isolated load
-python -m evaluation.security
-python -m evaluation.structure
-~~~
-
-The legacy baseline and in-process Chroma benchmarks require a separate evaluation environment installed from requirements-evaluation.txt. The isolated runner keeps the Chroma Python client away from the legacy .env file. The platform communicates with Chroma over HTTP and does not import its Python package.
-
-GitHub Actions runs formatting, tests, Bandit, pip-audit, Gitleaks and a container build. Deployment and paid cloud resources are not provisioned by this repository.
-
-## Original demo and screenshots
-
-To run the earlier single-user UI shown below, follow its [legacy setup](docs/legacy-run.md) and launch the app.py entry point.
-
-![Original recording upload page](docs/screenshots/workspace-crop-v2.png)
-
-![Original simulated workflow](docs/screenshots/workflow-crop-v2.png)
-
-![Original sample meeting and chat](docs/screenshots/notes-and-chat-crop-v2.png)
+See the [engineering decisions](docs/DECISIONS.md), [implementation progress](docs/PROGRESS.md), and [résumé metrics](docs/RESUME_METRICS.md).
