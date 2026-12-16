@@ -6,6 +6,16 @@ The repository also retains the original Streamlit demo in [app.py](app.py) and 
 
 [Open the free MeetIntel demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). Browse fictional meetings, compare decisions and open the transcript behind each search result. The public demo uses browser-based keyword search. It requires no account, uploads or API key.
 
+## Live demo screenshots
+
+**Workspace overview**
+
+![MeetIntel live demo with meeting search, the decision timeline, and commitments](docs/screenshots/meetintel-live-overview.jpg)
+
+**Comparing rollout decisions**
+
+![Three search results with citations and the highlighted excerpt in the original transcript](docs/screenshots/meetintel-live-citations.jpg)
+
 ## Run locally
 
 Requires Python 3.11 and FFmpeg for audio/video uploads. Text transcript uploads work without FFmpeg or provider API keys. The first model use downloads the multilingual embedding model from Hugging Face.
