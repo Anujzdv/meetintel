@@ -4,7 +4,7 @@ MeetIntel turns meeting transcripts into searchable workspace knowledge. It trac
 
 The repository also retains the original Streamlit demo in [app.py](app.py) and its screenshots. Run the new multi-user platform with [meetintel_ui.py](meetintel_ui.py).
 
-[Open the free MeetIntel demo](https://anujzdv.github.io/AI-Meeting-Assistant/). Browse fictional meetings, compare decisions and open the transcript behind each search result. The public demo uses browser-based keyword search. It requires no account, uploads or API key.
+[Open the free MeetIntel demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). Browse fictional meetings, compare decisions and open the transcript behind each search result. The public demo uses browser-based keyword search. It requires no account, uploads or API key.
 
 ## Run locally
 
