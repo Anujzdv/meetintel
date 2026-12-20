@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from meetintel.db import uid
-from meetintel.models import Job, Meeting
+from meetintel.models import Decision, Job, Meeting
 
 
 def test_upload_lifecycle_and_atomic_visibility(env):
@@ -203,6 +203,56 @@ def test_deletion_hides_evidence_and_cleans_source_and_conversations(env):
     assert env.client.get(base + "/intelligence", headers=h).json()["actions"] == []
     assert env.client.get(base + "/conversations/" + conversation, headers=h).status_code == 404
     env.worker.run(result.json()["job_id"])
+    assert not path.exists()
+    assert env.client.get(base + f"/meetings/{meeting}", headers=h).status_code == 404
+    with env.db.session() as s:
+        assert list(s.scalars(select(Decision).where(Decision.workspace_id == w))) == []
+
+
+def test_deleting_one_meeting_preserves_linked_decision_from_another(env):
+    w, h, _ = env.register("owner")
+    first = env.publish(w, h)
+    second = env.publish(w, h, content=b"Decision revision: Use PostgreSQL instead.")
+    base = f"/workspaces/{w}"
+    decisions = env.client.get(base + "/intelligence", headers=h).json()["decisions"]
+    old = next(d for d in decisions if d["meeting_id"] == first)
+    new = next(d for d in decisions if d["meeting_id"] == second)
+    linked = env.client.post(
+        base + "/decisions",
+        headers=h,
+        json={"topic": "Storage", "segment_id": new["segment_id"], "supersedes_id": old["id"]},
+    )
+    assert linked.status_code == 201
+    job = env.client.delete(base + f"/meetings/{first}", headers=h).json()["job_id"]
+    assert env.worker.run(job)
+    remaining = env.client.get(base + "/intelligence", headers=h).json()["decisions"]
+    assert [d["id"] for d in remaining] == [new["id"]]
+    assert remaining[0]["supersedes_id"] is None
+    with env.db.session() as s:
+        assert s.get(Decision, old["decision_id"]) is not None
+
+
+def test_deletion_retries_when_source_unlink_fails(env, monkeypatch):
+    w, h, _ = env.register("owner")
+    meeting = env.publish(w, h)
+    base = f"/workspaces/{w}"
+    with env.db.session() as s:
+        path = Path(s.get(Meeting, meeting).source_path)
+    job_id = env.client.delete(base + f"/meetings/{meeting}", headers=h).json()["job_id"]
+
+    def fail_unlink(self, **kwargs):
+        raise OSError("Temporary storage failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", fail_unlink)
+        assert env.worker.run(job_id)
+    with env.db.session() as s:
+        job = s.get(Job, job_id)
+        assert job.state == "queued"
+        assert s.get(Meeting, meeting).status == "DELETING"
+        job.available_at = 0
+    assert path.exists()
+    assert env.worker.run(job_id)
     assert not path.exists()
     assert env.client.get(base + f"/meetings/{meeting}", headers=h).status_code == 404
 

@@ -6,21 +6,27 @@ x-app: &app
     context: .
     dockerfile: Dockerfile.meetintel
   restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 x-backend-env: &backend-env
-  MEETINTEL_DATABASE_URL: postgresql+psycopg://meetintel:${POSTGRES_PASSWORD:-meetintel_dev_only}@postgres:5432/meetintel
+  MEETINTEL_DATABASE_URL: postgresql+psycopg://meetintel:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .meetintel.env}@postgres:5432/meetintel
   MEETINTEL_DATA_DIR: /data
   MEETINTEL_REDIS_URL: redis://redis:6379/0
-  MEETINTEL_CHROMA_HOST: chroma
-  MEETINTEL_CHROMA_PORT: "8000"
 
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: meetintel
       POSTGRES_DB: meetintel
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meetintel_dev_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .meetintel.env}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -30,6 +36,7 @@ services:
       retries: 20
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis-data:/data
@@ -37,15 +44,6 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
-      retries: 20
-  chroma:
-    image: chromadb/chroma:1.5.3
-    volumes:
-      - chroma-data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
-      interval: 10s
-      timeout: 5s
       retries: 20
   migrate:
     <<: *app
@@ -57,10 +55,10 @@ services:
         condition: service_healthy
   api:
     <<: *app
-    env_file: .meetintel.env
+    env_file: ${MEETINTEL_ENV_FILE:-.meetintel.env}
     environment: *backend-env
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${MEETINTEL_API_PORT:-8000}:8000"
     volumes:
       - uploads:/data
       - model-cache:/models
@@ -69,8 +67,6 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
-      chroma:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=4)"]
       interval: 15s
@@ -78,7 +74,7 @@ services:
       retries: 10
   worker:
     <<: *app
-    env_file: .meetintel.env
+    env_file: ${MEETINTEL_ENV_FILE:-.meetintel.env}
     environment: *backend-env
     command: ["python", "-m", "meetintel.worker"]
     volumes:
@@ -93,7 +89,7 @@ services:
       MEETINTEL_API_URL: http://api:8000
     command: ["streamlit", "run", "meetintel_ui.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:${MEETINTEL_UI_PORT:-8501}:8501"
     depends_on:
       api:
         condition: service_healthy
@@ -106,6 +102,5 @@ services:
 volumes:
   postgres-data:
   redis-data:
-  chroma-data:
   uploads:
   model-cache:

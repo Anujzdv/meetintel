@@ -17,3 +17,8 @@ vector_db
 .venv*
 .meetintel.env
 data
+docs
+evaluation
+tests
+scripts
+.github

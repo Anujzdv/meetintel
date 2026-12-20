@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, delete, exists, or_, select, update
 
 from meetintel.config import Settings
 from meetintel.db import Database, uid
@@ -296,10 +296,30 @@ class Processor:
                 return
             current = s.get(Meeting, meeting.id)
             if current:
+                decision_ids = list(
+                    s.scalars(
+                        select(DecisionRevision.decision_id)
+                        .join(Segment, DecisionRevision.segment_id == Segment.id)
+                        .join(TranscriptVersion, Segment.version_id == TranscriptVersion.id)
+                        .where(TranscriptVersion.meeting_id == meeting.id)
+                    )
+                )
+                path = Path(current.source_path).resolve()
+                if not path.is_relative_to(self.settings.data_dir.resolve()):
+                    raise ValueError("Invalid stored path")
+                # Keep the job and source record available for retry if unlink fails.
+                path.unlink(missing_ok=True)
                 s.delete(current)
-        path = Path(meeting.source_path).resolve()
-        if path.is_relative_to(self.settings.data_dir.resolve()):
-            path.unlink(missing_ok=True)
+                s.flush()
+                # Linked decisions may still have revisions from other meetings.
+                if decision_ids:
+                    s.execute(
+                        delete(Decision).where(
+                            Decision.workspace_id == meeting.workspace_id,
+                            Decision.id.in_(decision_ids),
+                            ~exists().where(DecisionRevision.decision_id == Decision.id),
+                        )
+                    )
 
     def sweep(self):
         now = time.time()

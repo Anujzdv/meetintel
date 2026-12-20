@@ -222,3 +222,7 @@ __marimo__/
 .meetintel.env
 data/
 *.db
+/evaluation/reports/coverage.json
+/evaluation/reports/junit.xml
+/evaluation/reports/bandit.json
+/evaluation/reports/pip_audit*.json

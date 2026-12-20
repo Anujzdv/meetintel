@@ -14,8 +14,8 @@ import requests
 from evaluation.baseline import environment
 
 TRANSCRIPT = """Decision: Deploy the dashboard to the pilot group on Thursday.
-Action: Maya will confirm the pilot list by Wednesday.
-Action: Jon will finish monitoring alerts by Thursday.
+Action: Maya will confirm the pilot list by 2026-01-07.
+Action: Jon will finish monitoring alerts by 2026-01-08.
 Blocker: The release needs the monitoring dashboard.
 """
 
@@ -61,7 +61,7 @@ def main():
     )
     check("upload", response.status_code == 201)
     meeting = response.json()["meeting"]["id"]
-    deadline = time.monotonic() + 120
+    deadline = time.monotonic() + 300
     while time.monotonic() < deadline:
         response = session.get(base + "/meetings/" + meeting, headers=auth, timeout=15)
         response.raise_for_status()
@@ -72,6 +72,14 @@ def main():
             raise RuntimeError("Ingestion failed; inspect the local worker job")
         time.sleep(1)
     check("worker_published", status == "READY")
+    intelligence = session.get(base + "/intelligence", headers=auth, timeout=15)
+    intelligence.raise_for_status()
+    records = intelligence.json()
+    check("decision_extracted", len(records["decisions"]) == 1)
+    check(
+        "action_extracted",
+        any(a["owner"] == "Maya" and a["due_date"] == "2026-01-07" for a in records["actions"]),
+    )
     response = session.post(
         base + "/query",
         headers=auth,
@@ -86,10 +94,21 @@ def main():
     check("tenant_isolation", response.status_code in (403, 404))
     response = session.delete(base + "/meetings/" + meeting, headers=auth, timeout=15)
     check("delete_queued", response.ok)
+    job = base + "/jobs/" + response.json()["job_id"]
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        response = session.get(job, headers=auth, timeout=15)
+        if response.status_code == 404:
+            break
+        response.raise_for_status()
+        if response.json()["state"] == "failed":
+            raise RuntimeError("Worker could not delete the meeting")
+        time.sleep(1)
+    check("worker_deleted", response.status_code == 404)
     report = {
         "environment": environment(),
         "checks": checks,
-        "configuration": "Local HTTP API and worker; real configured embeddings and vector service. "
+        "configuration": "HTTP API and worker with the configured embedding model and data services. "
         "Synthetic text, extractive query; no speech or generation provider.",
         "reproduce": "python -m evaluation.smoke --api http://127.0.0.1:8000",
         "limitations": "Creates test accounts. Does not verify live providers or production deployment.",

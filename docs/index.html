@@ -7,7 +7,7 @@
 <title>MeetIntel | Interactive demo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231c4277%27/%3E%3Crect x=%278%27 y=%2712%27 width=%2717%27 height=%2716%27 rx=%275%27 fill=%27%23fff%27/%3E%3Cpath d=%27m27 17 6-4v14l-6-4z%27 fill=%27%238de4cf%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="demo.css">
-<script src="demo.js" defer></script>
+<script type="module" src="demo.js"></script>
 </head>
 <body>
 <header class="shell masthead">
@@ -56,6 +56,7 @@
 <p class="intake-help">Transcribe English audio in your browser or paste an existing transcript. Your additions last until you refresh. The first transcription downloads a speech model.</p>
 <form id="intake-form">
 <label for="intake-title">Meeting title (optional)</label><input id="intake-title" maxlength="100" placeholder="Release planning">
+<label for="intake-date">Meeting date (optional)</label><input id="intake-date" type="date" aria-describedby="date-help"><p id="date-help">Use the original meeting date to compare updates in order. If left blank, today’s date is used.</p>
 <label for="intake-kind">Add from</label><select id="intake-kind"><option value="file">Audio or video file</option><option value="link">Meeting or recording link</option><option value="text">Transcript text</option></select>
 <div id="intake-file-box"><label for="intake-file">Audio or video file</label><input id="intake-file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov,.webm" aria-describedby="file-limits"><p id="file-limits">Up to 25 MB and 15 minutes. Audio must be playable by your browser.</p></div>
 <div id="intake-link-box" hidden><label for="intake-link">Meeting or recording URL</label><input id="intake-link" type="url" maxlength="2048" placeholder="https://…" aria-describedby="link-help"><p id="link-help">A direct HTTPS recording link can be transcribed if its host allows browser access. Live meeting rooms, YouTube pages, and private links can be saved as references. Paste a transcript below to search their contents.</p></div>
@@ -68,7 +69,7 @@
 <section data-view="search" id="search-view" hidden aria-labelledby="search-heading">
 <header class="view-title"><h1 id="search-heading" tabindex="-1">Search meetings</h1><p>Find an excerpt and open its source.</p></header>
 <div class="panel search">
-<form id="search"><label for="question">Question</label><div class="input-row"><input id="question" name="question" maxlength="200" required placeholder="What changed about the rollout?"><button class="primary">Search</button></div><label for="meeting">Meeting scope</label><select id="meeting" name="meeting"><option value="">All meetings</option></select></form>
+<form id="search"><label for="question">Question</label><div class="input-row"><input id="question" name="question" maxlength="200" required placeholder="What changed about the rollout?"><button class="primary">Search</button></div><label for="meeting">Meeting scope</label><select id="meeting" name="meeting"><option value="">All meetings</option></select><p>Use All meetings to compare updates. Status and date questions prioritize recent sources.</p></form>
 <div class="results" id="results" aria-live="polite"><p>Ask a question to find matching transcript excerpts.</p></div>
 </div>
 </section>

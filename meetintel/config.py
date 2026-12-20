@@ -90,5 +90,6 @@ def init_dev():
     with path.open("x") as f:
         f.write("MEETINTEL_JWT_SECRET=" + secrets.token_urlsafe(48) + "\n")
         f.write("MEETINTEL_METRICS_TOKEN=" + secrets.token_urlsafe(48) + "\n")
+        f.write("POSTGRES_PASSWORD=" + secrets.token_urlsafe(32) + "\n")
     path.chmod(0o600)
     print("Created .meetintel.env with a random JWT secret.")
