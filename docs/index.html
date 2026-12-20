@@ -9,9 +9,22 @@
 <script src="demo.js" defer></script>
 </head>
 <body>
-<header class="shell masthead"><a class="brand" href="./"><span aria-hidden="true">◈</span> MeetIntel</a><a href="https://github.com/Anujzdv/meetintel">GitHub ↗</a></header>
+<header class="shell masthead">
+  <a class="brand" href="./"><span aria-hidden="true">◈</span> MeetIntel</a>
+  <div class="header-actions"><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Night</option></select><a class="repo-link" href="https://github.com/Anujzdv/meetintel">GitHub ↗</a></div>
+</header>
 <main class="shell">
-<section class="intro"><p class="eyebrow">INTERACTIVE DEMO</p><h1>What did we decide?</h1><p>Explore the sample meetings or bring your own recording. Search what was said and open the original transcript excerpt.</p><button class="primary" id="open-intake" type="button">＋ Add meeting</button></section>
+<section class="intro">
+  <div><p class="eyebrow">Meeting workspace</p><h1>From meetings<br class="desktop-break"> to decisions.</h1><p>Find what changed, who owns the next step, and where the team discussed it.</p><button class="primary" id="open-intake" type="button" aria-controls="intake" aria-expanded="false">＋ Add meeting</button></div>
+  <div class="panel sample-card"><h2>Try a sample</h2><p>Follow a question from keyword matching to a cited transcript excerpt.</p><label for="sample-case">Sample scenario</label><select id="sample-case"><option value="rollout">Compare rollout decisions</option><option value="owner">Find the monitoring owner</option><option value="blocker">Investigate rollout blockers</option></select><button id="run-sample" class="secondary" type="button">▶ Run sample</button></div>
+</section>
+<section id="processing" class="panel processing" aria-labelledby="processing-heading" hidden>
+  <div class="processing-head"><div><p class="eyebrow">Processing flow</p><h2 id="processing-heading">Activity</h2></div><output id="flow-percent" aria-hidden="true">0%</output></div>
+  <div id="flow-meter" class="meter" role="progressbar" aria-label="Completed processing stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  <ol id="flow-steps" class="flow-steps"></ol>
+  <p id="flow-status" role="status"></p>
+  <details class="architecture-note"><summary>How this maps to the full backend</summary><p>The public demo uses keyword matching and runs in this browser. In the full application, FastAPI accepts an upload, a worker transcribes and indexes it, and LangGraph retrieves evidence using keyword and semantic search. <a href="https://github.com/Anujzdv/meetintel#workflow">See backend workflow</a></p></details>
+</section>
 <section class="panel intake" id="intake" aria-labelledby="intake-heading" hidden>
 <h2 id="intake-heading">Add meeting</h2>
 <p class="intake-help">Transcribe English audio in your browser or paste an existing transcript. Your additions last until you refresh. The first transcription downloads a speech model.</p>

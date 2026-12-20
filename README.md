@@ -4,6 +4,8 @@ MeetIntel turns meeting recordings and transcripts into a searchable workspace. 
 
 [Try the free live demo](https://meetintel-demo-anuj.newoatmeal7.chatgpt.site). Explore the fictional meetings or use **Add meeting** to transcribe an English recording, paste a transcript, or save a meeting link. Search and transcription run in your browser without an account or API key. Recordings must be browser-decodable and at most 25 MB and 15 minutes. Direct recording URLs must permit cross-origin access. Live meeting rooms and protected pages can be saved as links, with a pasted transcript for searching. Additions last until refresh. The full application adds persistent workspaces, background processing, and hybrid search.
 
+For an interview, choose a scenario under **Try a sample** and select **Run sample**. The flow shows the browser loading sources, parsing the question, retrieving evidence, and linking citations. The percentage counts completed stages. Open **How this maps to the full backend** to explain the equivalent FastAPI, worker, and LangGraph workflow. Use the theme picker for System, Light, or Night mode.
+
 ## Workflow
 
 The diagram shows the full MeetIntel application.
@@ -45,9 +47,9 @@ The [legacy Streamlit demo and screenshots](docs/legacy-run.md) are kept for ref
 
 ![MeetIntel live demo with meeting search, the decision timeline, and commitments](docs/screenshots/meetintel-live-overview.jpg)
 
-**Comparing rollout decisions**
+**Interview sample and processing progress**
 
-![Three search results with citations and the highlighted excerpt in the original transcript](docs/screenshots/meetintel-live-citations.jpg)
+![Completed sample workflow with four stages, 100 percent progress, and the full backend explanation](docs/screenshots/meetintel-live-workflow.jpg)
 
 ### Add meeting
 

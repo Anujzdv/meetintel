@@ -22,9 +22,10 @@ async function decodeSpeech(bytes) {
   return mono;
 }
 
-export async function transcribe(bytes, setStatus) {
+export async function transcribe(bytes, setStatus, audioReady = () => {}) {
   setStatus("Reading the audio track…");
   const samples = await decodeSpeech(bytes);
+  audioReady();
   if (!recognizer) {
     setStatus("Loading the speech model. The first download can take a minute or two…");
     try {
