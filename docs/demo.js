@@ -5,25 +5,92 @@ const meetings = [
     ["Decision", "Launch the dashboard to a pilot group before the broader rollout."],
     ["Action", "Mira will confirm the pilot list by June 4."],
     ["Blocker", "Monitoring alerts are missing. They must be ready before rollout."]
-  ]},
+  ], priority: "low", decision: "Superseded", action: "done"},
   {title: "Release review", date: "2026-06-05", notes: [
     ["Decision", "Keep the rollout limited to the pilot group until monitoring is ready."],
     ["Action", "Dev will configure monitoring alerts by June 9."],
     ["Blocker", "Monitoring alerts are still missing."]
-  ]},
+  ], priority: "medium", decision: "Superseded", action: "done"},
   {title: "Pilot retrospective", date: "2026-06-12", notes: [
     ["Decision", "Expand the dashboard rollout to all teams after the pilot passed its stability checks."],
     ["Action", "Mira will publish the rollout notes by June 15."],
     ["Update", "Dev confirmed that the monitoring alerts are active."]
-  ]}
+  ], priority: "high", decision: "Current", action: "open"}
 ];
 
 const byId = (id) => document.getElementById(id);
+const commitments = [];
+const decisionPriorities = {high: "High", medium: "Medium", low: "Low", unset: "Unassigned"};
+const commitmentStates = {open: "Open", active: "In progress", blocked: "Blocked", done: "Done"};
+
 function add(parent, tag, content) {
   const child = document.createElement(tag);
   if (content !== undefined) child.textContent = content;
   parent.append(child);
   return child;
+}
+
+function sourceLink(parent, id, label) {
+  const source = add(parent, "a", label);
+  source.href = "#" + id;
+  return source;
+}
+
+function priorityTag(parent, priority) {
+  const tag = add(parent, "span", decisionPriorities[priority]);
+  tag.className = "priority-tag";
+  tag.dataset.priority = priority;
+}
+
+function renderDecision(meeting, id, quote, priority) {
+  const item = add(byId("timeline"), "li");
+  item.dataset.priority = priority;
+  const details = add(item, "details");
+  const summary = add(details, "summary");
+  const labels = add(summary, "span");
+  labels.className = "record-meta";
+  add(labels, "time", meeting.date).dateTime = meeting.date;
+  priorityTag(labels, priority);
+  add(labels, "span", meeting.decision || "Recorded").className = "state-tag";
+  add(summary, "strong", quote);
+  add(details, "p", meeting.title);
+  sourceLink(details, id, "View transcript excerpt");
+}
+
+function renderCommitment(meeting, id, quote, priority) {
+  const item = add(byId("commitments"), "li");
+  item.dataset.priority = priority;
+  const row = add(item, "div");
+  row.className = "record-meta";
+  priorityTag(row, priority);
+  add(row, "span", meeting.title);
+  add(item, "p", quote).className = "commitment-title";
+  const actions = add(item, "div");
+  actions.className = "record-actions";
+  const status = add(actions, "select");
+  status.setAttribute("aria-label", "Status: " + quote);
+  for (const [value, label] of Object.entries(commitmentStates)) add(status, "option", label).value = value;
+  status.value = meeting.action || "open";
+  item.dataset.status = status.value;
+  commitments.push({item, status});
+  status.addEventListener("change", () => {
+    item.dataset.status = status.value;
+    refreshDashboard();
+  });
+  sourceLink(actions, id, "Source");
+}
+
+function refreshDashboard() {
+  byId("meeting-count").textContent = meetings.length;
+  const open = commitments.filter(({status}) => status.value !== "done");
+  byId("action-count").textContent = open.length;
+  byId("priority-count").textContent = open.filter(({item}) => item.dataset.priority === "high").length;
+  const filter = byId("priority-filter").value;
+  for (const [list, empty] of [["timeline", "timeline-empty"], ["commitments", "commitment-empty"]]) {
+    const records = [...byId(list).children];
+    records.forEach(item => { item.hidden = Boolean(filter && item.dataset.priority !== filter); });
+    byId(empty).hidden = records.some(item => !item.hidden);
+  }
 }
 
 function renderMeeting(meeting, index) {
@@ -42,12 +109,10 @@ function renderMeeting(meeting, index) {
     const id = "source-" + (index + 1) + "-" + (line + 1);
     const excerpt = add(transcript, "p", kind + " · " + quote);
     excerpt.id = id;
-    if (kind === "Decision") {
-      const item = add(byId("timeline"), "li");
-      add(item, "time", meeting.date).dateTime = meeting.date;
-      add(item, "span", quote);
-    }
-    if (kind === "Action") add(byId("commitments"), "li", quote);
+    excerpt.tabIndex = -1;
+    const priority = meeting.priority || "unset";
+    if (kind === "Decision") renderDecision(meeting, id, quote, priority);
+    if (kind === "Action") renderCommitment(meeting, id, quote, priority);
     return { id, index, kind, quote, meeting, transcript, words: new Set(keywords(quote)) };
   });
 }
@@ -66,6 +131,7 @@ function addUserMeeting(title, transcript, url) {
   const index = meetings.length;
   meetings.push(meeting);
   excerpts.push(...renderMeeting(meeting, index));
+  refreshDashboard();
   if (meeting.notes.length) byId("meeting").value = String(index);
   return meeting.notes.length;
 }
@@ -80,6 +146,8 @@ function keywords(text) {
 
 const excerpts = meetings.flatMap(renderMeeting);
 const sampleExcerpts = [...excerpts];
+byId("priority-filter").addEventListener("change", refreshDashboard);
+refreshDashboard();
 
 function search(question, terms, available) {
   if (/\b(compare|changed|change)\b/i.test(question) && terms.some(term => ["rollout", "decision"].includes(term))) {
@@ -108,9 +176,7 @@ function showMatches(matches) {
     const card = add(results, "blockquote");
     add(card, "small", item.kind + " · " + item.meeting.date);
     add(card, "p", item.quote);
-    const citation = add(card, "a", "Open source · " + item.meeting.title);
-    citation.href = "#" + item.id;
-    citation.addEventListener("click", () => { item.transcript.open = true; });
+    sourceLink(card, item.id, "Open source · " + item.meeting.title);
   }
 }
 
@@ -120,13 +186,6 @@ byId("search").addEventListener("submit", event => {
   const scope = byId("meeting").value;
   const available = excerpts.filter(item => !scope || String(item.index) === scope);
   showMatches(search(question, keywords(question), available));
-});
-
-document.querySelectorAll(".prompts button").forEach(button => {
-  button.addEventListener("click", () => {
-    byId("question").value = button.textContent;
-    byId("search").requestSubmit();
-  });
 });
 
 const maxRecordingBytes = 25 * 1024 * 1024;
@@ -214,24 +273,45 @@ function displayMeeting(transcript, url, fallback) {
   }
 }
 
-byId("open-intake").addEventListener("click", () => {
-  byId("intake").hidden = false;
-  byId("open-intake").setAttribute("aria-expanded", "true");
-  intakeStatus("");
-  syncIntake();
-  byId("intake-title").focus();
+const views = [...document.querySelectorAll("[data-view]")];
+const navigation = [...document.querySelectorAll("[data-page]")];
+function renderView(focus = false) {
+  const key = location.hash.slice(1);
+  const source = key.startsWith("source-") ? byId(key) : null;
+  const page = source ? "transcripts" : views.some(view => view.dataset.view === key) ? key : "dashboard";
+  views.forEach(view => { view.hidden = view.dataset.view !== page; });
+  navigation.forEach(link => {
+    if (link.dataset.page === page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (source) {
+    source.closest("details").open = true;
+    source.focus({preventScroll: true});
+    source.scrollIntoView({block: "center"});
+  } else if (focus) {
+    views.find(view => view.dataset.view === page).querySelector("h1").focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+function goTo(key) {
+  if (location.hash !== "#" + key) history.pushState(null, "", "#" + key);
+  renderView(true);
+}
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href^='#']");
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goTo(link.hash.slice(1));
 });
-byId("close-intake").addEventListener("click", () => {
-  byId("intake").hidden = true;
-  byId("open-intake").setAttribute("aria-expanded", "false");
-  byId("open-intake").focus();
-});
+window.addEventListener("hashchange", () => renderView(true));
+renderView();
 intakeKind.addEventListener("change", () => { intakeStatus(""); syncIntake(); });
 intakeText.addEventListener("input", syncIntake);
 byId("save-reference").addEventListener("click", () => {
   try {
     const url = meetingUrl();
     displayMeeting("", url, url.hostname);
+    goTo("transcripts");
   } catch (error) {
     intakeStatus(error.message);
   }
@@ -260,6 +340,7 @@ intakeForm.addEventListener("submit", async (event) => {
       flow.advance("Transcript accepted. Indexing excerpts…");
       displayMeeting(transcript, url, url?.hostname);
       flow.advance("Transcript indexed and ready to search.");
+      flow.link("Search this meeting", "search");
       return;
     }
     const file = kind === "file" ? intakeFile.files[0] : null;
@@ -274,12 +355,14 @@ intakeForm.addEventListener("submit", async (event) => {
     flow.advance("Transcript ready. Indexing excerpts…");
     displayMeeting(text, url, file?.name.replace(/\.[^.]+$/, "") || url?.hostname);
     flow.advance("Recording indexed and ready to search.");
+    flow.link("Search this meeting", "search");
   } catch (error) {
     const message = error.name === "TimeoutError"
       ? "The recording took too long to load. Try uploading the file or pasting a transcript."
       : error.message || "Unable to add this meeting.";
     intakeStatus(message);
     flow.fail(message);
+    flow.link("Back to Add meeting", "add-meeting");
   } finally {
     controls.forEach(control => { control.disabled = false; });
   }
@@ -318,6 +401,9 @@ function startFlow(title, definitions) {
     return step;
   });
   const status = byId("flow-status");
+  const actions = byId("flow-actions");
+  actions.replaceChildren();
+  const indicator = byId("nav-activity");
   let completed = 0;
   function update(message, failed = false) {
     const percentage = Math.round(completed / steps.length * 100);
@@ -331,17 +417,24 @@ function startFlow(title, definitions) {
       else step.removeAttribute("aria-current");
     });
     status.textContent = message;
+    indicator.hidden = completed === steps.length || failed;
   }
   panel.hidden = false;
+  byId("activity-empty").hidden = true;
   update("Starting " + definitions[0][0].toLowerCase() + "…");
-  panel.scrollIntoView({block: "nearest"});
+  goTo("activity");
   return {
     message: (message) => { status.textContent = message; },
     advance(message) {
       completed = Math.min(completed + 1, steps.length);
       update(message);
     },
-    fail: message => update(message, true)
+    fail: message => update(message, true),
+    link(label, page) {
+      const link = add(actions, "a", label);
+      link.href = "#" + page;
+      link.className = "secondary action-link";
+    }
   };
 }
 
@@ -380,9 +473,8 @@ byId("run-sample").addEventListener("click", async () => {
     byId("question").value = question;
     byId("meeting").value = "";
     showMatches(matches);
-    flow.advance("Done. Open a source in Ask across meetings to see the excerpt in context.");
-    const jump = add(byId("flow-status"), "a", " View cited results");
-    jump.href = "#results";
+    flow.advance("Done. The cited excerpts are ready to review.");
+    flow.link("View cited results", "search");
   } catch {
     flow.fail("The sample could not finish. Try another question.");
   } finally {

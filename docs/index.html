@@ -5,28 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Search sample meetings or transcribe your own recording in the browser with MeetIntel.">
 <title>MeetIntel | Interactive demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2712%27 fill=%27%231c4277%27/%3E%3Crect x=%278%27 y=%2712%27 width=%2717%27 height=%2716%27 rx=%275%27 fill=%27%23fff%27/%3E%3Cpath d=%27m27 17 6-4v14l-6-4z%27 fill=%27%238de4cf%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="demo.css">
 <script src="demo.js" defer></script>
 </head>
 <body>
 <header class="shell masthead">
-  <a class="brand" href="./"><span aria-hidden="true">◈</span> MeetIntel</a>
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> MeetIntel</a>
   <div class="header-actions"><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Night</option></select><a class="repo-link" href="https://github.com/Anujzdv/meetintel">GitHub ↗</a></div>
 </header>
+<nav class="shell taskbar" aria-label="Workspace">
+  <div class="nav-links">
+    <a href="#dashboard" data-page="dashboard" aria-current="page">Dashboard</a>
+    <a href="#search" data-page="search">Search</a>
+    <a href="#transcripts" data-page="transcripts">Transcripts</a>
+    <a href="#activity" data-page="activity">Activity<span id="nav-activity" class="nav-indicator" hidden></span></a>
+  </div>
+  <a href="#add-meeting" data-page="add-meeting" class="primary nav-add">＋ Add meeting</a>
+</nav>
 <main class="shell">
-<section class="intro">
-  <div><p class="eyebrow">Meeting workspace</p><h1>From meetings<br class="desktop-break"> to decisions.</h1><p>Find what changed, who owns the next step, and where the team discussed it.</p><button class="primary" id="open-intake" type="button" aria-controls="intake" aria-expanded="false">＋ Add meeting</button></div>
-  <div class="panel sample-card"><h2>Try a sample</h2><p>Follow a question from keyword matching to a cited transcript excerpt.</p><label for="sample-case">Sample scenario</label><select id="sample-case"><option value="rollout">Compare rollout decisions</option><option value="owner">Find the monitoring owner</option><option value="blocker">Investigate rollout blockers</option></select><button id="run-sample" class="secondary" type="button">▶ Run sample</button></div>
+<section id="dashboard" data-view="dashboard" aria-labelledby="dashboard-title">
+  <header class="view-title"><p class="eyebrow">Meeting workspace</p><h1 id="dashboard-title" tabindex="-1">Dashboard</h1><p>Track decisions and next steps across your meetings.</p></header>
+  <div class="summary-grid" aria-label="Workspace summary">
+    <div class="panel summary-card"><span>Meetings</span><strong id="meeting-count">3</strong></div>
+    <div class="panel summary-card"><span>Open commitments</span><strong id="action-count">0</strong></div>
+    <div class="panel summary-card"><span>High priority open</span><strong id="priority-count">0</strong></div>
+  </div>
+  <div class="dashboard-bar"><h2>Meeting intelligence</h2><div><label for="priority-filter">Priority</label><select id="priority-filter"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="unset">Unassigned</option></select></div></div>
+  <div class="dashboard-grid">
+    <section class="panel"><h2>Decision timeline</h2><p class="section-note">Open a decision to see its context.</p><ol id="timeline" class="decision-track"></ol><p id="timeline-empty" hidden>No decisions match this priority.</p></section>
+    <section class="panel"><h2>Commitments</h2><p class="section-note">Update status as work moves forward.</p><ul id="commitments" class="commitment-list"></ul><p id="commitment-empty" hidden>No commitments match this priority.</p></section>
+  </div>
+  <details class="panel sample-card"><summary>Sample workspace</summary><div class="sample-controls"><div><label for="sample-case">Sample question</label><select id="sample-case"><option value="rollout">Compare rollout decisions</option><option value="owner">Find the monitoring owner</option><option value="blocker">Investigate rollout blockers</option></select></div><button id="run-sample" class="secondary" type="button">Run sample</button></div></details>
 </section>
+<section data-view="activity" id="activity" hidden aria-labelledby="activity-title">
+<header class="view-title"><h1 id="activity-title" tabindex="-1">Activity</h1><p>Follow the current task from input to result.</p></header>
+<p id="activity-empty" class="panel">Processing appears here when you add a recording or run a sample.</p>
 <section id="processing" class="panel processing" aria-labelledby="processing-heading" hidden>
   <div class="processing-head"><div><p class="eyebrow">Processing flow</p><h2 id="processing-heading">Activity</h2></div><output id="flow-percent" aria-hidden="true">0%</output></div>
   <div id="flow-meter" class="meter" role="progressbar" aria-label="Completed processing stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   <ol id="flow-steps" class="flow-steps"></ol>
   <p id="flow-status" role="status"></p>
+  <div id="flow-actions" class="flow-actions"></div>
   <details class="architecture-note"><summary>How this maps to the full backend</summary><p>The public demo uses keyword matching and runs in this browser. In the full application, FastAPI accepts an upload, a worker transcribes and indexes it, and LangGraph retrieves evidence using keyword and semantic search. <a href="https://github.com/Anujzdv/meetintel#workflow">See backend workflow</a></p></details>
 </section>
-<section class="panel intake" id="intake" aria-labelledby="intake-heading" hidden>
-<h2 id="intake-heading">Add meeting</h2>
+</section>
+<section data-view="add-meeting" id="add-meeting" hidden aria-labelledby="intake-heading">
+<section class="panel intake" id="intake" aria-labelledby="intake-heading">
+<h1 id="intake-heading" tabindex="-1">Add meeting</h1>
 <p class="intake-help">Transcribe English audio in your browser or paste an existing transcript. Your additions last until you refresh. The first transcription downloads a speech model.</p>
 <form id="intake-form">
 <label for="intake-title">Meeting title (optional)</label><input id="intake-title" maxlength="100" placeholder="Release planning">
@@ -34,23 +60,22 @@
 <div id="intake-file-box"><label for="intake-file">Audio or video file</label><input id="intake-file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov,.webm" aria-describedby="file-limits"><p id="file-limits">Up to 25 MB and 15 minutes. Audio must be playable by your browser.</p></div>
 <div id="intake-link-box" hidden><label for="intake-link">Meeting or recording URL</label><input id="intake-link" type="url" maxlength="2048" placeholder="https://…" aria-describedby="link-help"><p id="link-help">A direct HTTPS recording link can be transcribed if its host allows browser access. Live meeting rooms, YouTube pages, and private links can be saved as references. Paste a transcript below to search their contents.</p></div>
 <div id="intake-text-box" hidden><label for="intake-text">Transcript</label><textarea id="intake-text" rows="4" maxlength="40000" placeholder="Paste meeting notes or a transcript"></textarea></div>
-<div class="intake-actions"><button id="intake-submit" class="primary" type="submit">Transcribe recording</button><button id="save-reference" type="button" hidden>Save link only</button><button id="close-intake" type="button">Close</button></div>
+<div class="intake-actions"><button id="intake-submit" class="primary" type="submit">Transcribe recording</button><button id="save-reference" type="button" hidden>Save link only</button></div>
 <p id="intake-status" role="status" aria-live="polite"></p>
 </form>
 </section>
-<div class="workspace">
-<section class="panel search" aria-labelledby="search-heading">
-<h2 id="search-heading">Ask across meetings</h2>
-<form id="search"><label for="question">Question</label><div class="input-row"><input id="question" name="question" maxlength="200" required placeholder="What changed about the rollout?"><button class="primary">Search</button></div><label for="meeting">Meeting scope</label><select id="meeting" name="meeting"><option value="">All meetings</option></select></form>
-<div class="prompts" aria-label="Suggested questions"><button type="button">Compare rollout decisions</button><button type="button">Who owns monitoring?</button><button type="button">What blocked the rollout?</button></div>
-<div class="results" id="results" aria-live="polite"><p>Ask a question to find matching transcript excerpts.</p></div>
 </section>
-<div class="side">
-<section class="panel"><h2>Decision timeline</h2><ol id="timeline"></ol></section>
-<section class="panel"><h2>Commitments</h2><ul id="commitments"></ul></section>
+<section data-view="search" id="search-view" hidden aria-labelledby="search-heading">
+<header class="view-title"><h1 id="search-heading" tabindex="-1">Search meetings</h1><p>Find an excerpt and open its source.</p></header>
+<div class="panel search">
+<form id="search"><label for="question">Question</label><div class="input-row"><input id="question" name="question" maxlength="200" required placeholder="What changed about the rollout?"><button class="primary">Search</button></div><label for="meeting">Meeting scope</label><select id="meeting" name="meeting"><option value="">All meetings</option></select></form>
+<div class="results" id="results" aria-live="polite"><p>Ask a question to find matching transcript excerpts.</p></div>
 </div>
-</div>
-<section class="panel transcripts"><h2>Meeting transcripts</h2><div id="transcripts"></div></section>
+</section>
+<section data-view="transcripts" id="transcripts-view" hidden aria-labelledby="transcripts-heading">
+<header class="view-title"><h1 id="transcripts-heading" tabindex="-1">Transcripts</h1><p>Read the original evidence or open a saved meeting link.</p></header>
+<div class="panel transcripts" id="transcripts"></div>
+</section>
 <noscript>Enable JavaScript to search the sample meetings and view their sources.</noscript>
 </main>
 <footer class="shell">Search and transcription run in your browser. No account or API key required.</footer>
