@@ -2,6 +2,7 @@ from pathlib import Path
 import subprocess
 from urllib.parse import parse_qs, urlsplit
 import re
+import wave
 
 from pydub import AudioSegment
 
@@ -42,24 +43,28 @@ def download_youtube_audio(url: str, work_dir: Path) -> Path:
 
 
 def convert_to_wav(input_path: str, output_path: Path) -> Path:
-    if Path(input_path).suffix.lower() == ".wav":
-        with open(input_path, "rb") as source:
-            audio = AudioSegment.from_wav(source)
-        audio.set_channels(1).set_frame_rate(16000).export(output_path, format="wav").close()
-    else:
-        try:
-            subprocess.run(
-                ["ffmpeg", "-nostdin", "-v", "error", "-y",
-                 "-protocol_whitelist", "file",
-                 "-format_whitelist", "mp3,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,ogg,flac,aiff,wav",
-                 "-i", str(Path(input_path).resolve()), "-map", "0:a:0",
-                 "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(output_path)],
-                capture_output=True, check=True, timeout=300,
-            )
-        except FileNotFoundError as error:
-            raise ValueError("Install FFmpeg to analyse this recording format.") from error
-        except subprocess.CalledProcessError as error:
-            raise ValueError("Could not read an audio track from this recording.") from error
+    max_seconds = 3600
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-v", "error", "-y",
+                "-protocol_whitelist", "file",
+                "-format_whitelist", "mp3,mov,matroska,ogg,flac,aiff,wav",
+                "-i", str(Path(input_path).resolve()), "-map", "0:a:0", "-threads", "2",
+                "-t", str(max_seconds + 1), "-ac", "1", "-ar", "16000",
+                "-c:a", "pcm_s16le", str(output_path),
+            ],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=300,
+        )
+    except FileNotFoundError as error:
+        raise ValueError("Install FFmpeg to analyze recordings.") from error
+    except subprocess.CalledProcessError as error:
+        raise ValueError("Could not read an audio track from this recording.") from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError("Audio conversion exceeded the processing time limit.") from error
+    with wave.open(str(output_path), "rb") as audio:
+        if audio.getnframes() > max_seconds * audio.getframerate():
+            raise ValueError("Recordings must be 60 minutes or shorter.")
     return output_path
 
 

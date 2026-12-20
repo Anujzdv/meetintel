@@ -255,6 +255,7 @@ def ingest(base):
         file = st.file_uploader(
             "Recording or UTF-8 transcript",
             type=["txt", "wav", "mp3", "m4a", "mp4", "mov", "webm", "ogg", "flac"],
+            help="Maximum 50 MiB per file and 60 minutes per recording.",
         )
         if st.form_submit_button("Queue analysis", type="primary") and file and title.strip():
             try:

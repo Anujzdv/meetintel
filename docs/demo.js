@@ -1,5 +1,7 @@
 "use strict";
 
+import {keywords, parseTranscript, search} from "./search.mjs";
+
 const meetings = [
   {title: "Release planning", date: "2026-06-01", notes: [
     ["Decision", "Launch the dashboard to a pilot group before the broader rollout."],
@@ -113,20 +115,14 @@ function renderMeeting(meeting, index) {
     const priority = meeting.priority || "unset";
     if (kind === "Decision") renderDecision(meeting, id, quote, priority);
     if (kind === "Action") renderCommitment(meeting, id, quote, priority);
-    return { id, index, kind, quote, meeting, transcript, words: new Set(keywords(quote)) };
+    return { id, index, line, kind, quote, meeting, transcript, words: new Set(keywords(quote)) };
   });
 }
 
-function addUserMeeting(title, transcript, url) {
-  const notes = transcript.trim().match(/[^\n.!?]+(?:[.!?]+|(?=\n|$))|[^\n.!?]+/g) || [];
+function addUserMeeting(title, transcript, url, date) {
   const meeting = {
-    title, url, date: new Date().toISOString().slice(0, 10),
-    notes: notes.flatMap(line => {
-      const match = line.trim().match(/^(Decision|Action|Blocker|Update):\s*(.+)/i);
-      const kind = match ? match[1][0].toUpperCase() + match[1].slice(1).toLowerCase() : "Transcript";
-      const quote = (match ? match[2] : line).trim();
-      return quote ? [[kind, quote]] : [];
-    })
+    title, url, date: date || new Date().toISOString().slice(0, 10),
+    notes: parseTranscript(transcript)
   };
   const index = meetings.length;
   meetings.push(meeting);
@@ -136,33 +132,10 @@ function addUserMeeting(title, transcript, url) {
   return meeting.notes.length;
 }
 
-const stop = new Set("a an are about and before did for in is it of on the to was were what who will with".split(" "));
-const equivalent = {decide:"decision", decisions:"decision", decided:"decision", blocked:"blocker", blockers:"blocker", launch:"rollout", owns:"owner", commitments:"owner", actions:"owner"};
-function keywords(text) {
-  return [...new Set((text.toLowerCase().match(/[a-z0-9]+/g) || [])
-    .filter(word => !stop.has(word))
-    .map(word => equivalent[word] || word))];
-}
-
 const excerpts = meetings.flatMap(renderMeeting);
 const sampleExcerpts = [...excerpts];
 byId("priority-filter").addEventListener("change", refreshDashboard);
 refreshDashboard();
-
-function search(question, terms, available) {
-  if (/\b(compare|changed|change)\b/i.test(question) && terms.some(term => ["rollout", "decision"].includes(term))) {
-    const decisions = available.filter(item => item.kind === "Decision");
-    if (decisions.length) return decisions;
-  }
-  const specific = new Set(terms.filter(term => !["owner", "decision", "blocker", "update"].includes(term)));
-  return available.map(item => {
-    const overlap = [...specific].filter(term => item.words.has(term)).length;
-    const category = item.kind === "Action" ? "owner" : item.kind.toLowerCase();
-    const matchesCategory = terms.includes(category);
-    return {item, score: (overlap || !specific.size) ? overlap + (matchesCategory ? 2 : 0) : 0};
-  }).filter(hit => hit.score > 0)
-    .sort((a, b) => b.score - a.score || b.item.index - a.item.index).slice(0, 3).map(hit => hit.item);
-}
 
 function showMatches(matches) {
   const results = byId("results");
@@ -261,13 +234,15 @@ async function readPublicRecording(url) {
 
 function displayMeeting(transcript, url, fallback) {
   const title = byId("intake-title").value.trim() || fallback || "New meeting";
-  const count = addUserMeeting(title, transcript, url?.href);
+  const date = byId("intake-date").value;
+  const count = addUserMeeting(title, transcript, url?.href, date);
   intakeForm.reset();
   syncIntake();
   if (count) {
     byId("results").replaceChildren();
-    add(byId("results"), "p", "Ask a question to search the meeting you just added.");
-    intakeStatus("Meeting added. Its transcript is selected in Ask across meetings.");
+    add(byId("results"), "p", "Ask a question to search your meetings.");
+    byId("meeting").value = "";
+    intakeStatus("Meeting added. Search is set to all meetings.");
   } else {
     intakeStatus("Link saved under Meeting transcripts.");
   }
@@ -340,7 +315,7 @@ intakeForm.addEventListener("submit", async (event) => {
       flow.advance("Transcript accepted. Indexing excerpts…");
       displayMeeting(transcript, url, url?.hostname);
       flow.advance("Transcript indexed and ready to search.");
-      flow.link("Search this meeting", "search");
+      flow.link("Search meetings", "search");
       return;
     }
     const file = kind === "file" ? intakeFile.files[0] : null;
@@ -355,7 +330,7 @@ intakeForm.addEventListener("submit", async (event) => {
     flow.advance("Transcript ready. Indexing excerpts…");
     displayMeeting(text, url, file?.name.replace(/\.[^.]+$/, "") || url?.hostname);
     flow.advance("Recording indexed and ready to search.");
-    flow.link("Search this meeting", "search");
+    flow.link("Search meetings", "search");
   } catch (error) {
     const message = error.name === "TimeoutError"
       ? "The recording took too long to load. Try uploading the file or pasting a transcript."

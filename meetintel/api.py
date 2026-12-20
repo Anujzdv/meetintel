@@ -250,7 +250,8 @@ def create_app(settings=None, db=None, encoder=None):
             if settings.redis_url:
                 from redis import Redis
 
-                Redis.from_url(settings.redis_url, socket_timeout=2).ping()
+                with Redis.from_url(settings.redis_url, socket_timeout=2, socket_connect_timeout=2) as redis:
+                    redis.ping()
             if settings.chroma_host:
                 vector_index().heartbeat()
         except Exception as error:

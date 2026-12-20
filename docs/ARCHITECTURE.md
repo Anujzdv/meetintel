@@ -9,7 +9,7 @@ flowchart TB
   API --> SQL[(PostgreSQL or SQLite)]
   API --> CACHE[(Redis: rate windows, query IDs, queue wakeups)]
   API -->|authorized current SQL snapshot| AGENT[Bounded LangGraph]
-  AGENT --> DENSE[Chroma ANN or exact SQL vector fallback]
+  AGENT --> DENSE[Exact vector search or optional Chroma ANN]
   AGENT --> SPARSE[BM25]
   AGENT --> VERIFY[Quote and source verifier]
   VERIFY --> SQL
@@ -26,11 +26,11 @@ flowchart TB
 1. The API validates file extension, signature, size and tenant membership, writes to a server-generated path, hashes content within the workspace, and commits the meeting and SQL job.
 2. The worker claims jobs with an atomic SQL lease and heartbeats. Redis/RQ is only a wake-up optimization; SQL remains durable and is swept for queued or expired work.
 3. Transcription and segmentation create a new immutable version. A transaction writes stable segment IDs and an index outbox event.
-4. The indexing worker embeds the segments and upserts them to the shared Chroma service. After the write succeeds, it stores vectors in SQL and atomically publishes the current version.
+4. The indexing worker embeds the segments and stores vectors in SQL. When Chroma is configured, the worker completes the Chroma upsert before publishing the SQL version.
 5. A failed new version leaves the preceding current version searchable. A failed first version remains hidden. Retry resumes from stable IDs.
 6. Deletion hides the meeting and stored chat citations immediately, cancels active jobs, removes vectors, then deletes the SQL source record and uploaded file.
 
-There is no distributed ACID transaction across SQL, Chroma and Redis. SQL is authoritative; search indexes and queue wakeups converge through retryable jobs. Readiness checks require configured dependencies; local mode intentionally uses SQL exact-vector search instead of Chroma.
+SQL is authoritative. External indexes and queue wakeups converge through retryable jobs. Readiness checks cover configured dependencies. Both the default Compose stack and standalone local mode use exact vector search.
 
 ## Query execution and security boundary
 
@@ -114,9 +114,9 @@ query plans have not been measured in this environment.
 
 ## Scale and operations
 
-Scale API replicas independently when HTTP concurrency or CPU-bound exact retrieval saturates; scale worker replicas when SQL job age rises; scale PostgreSQL when connection/transaction metrics saturate; scale Chroma when ANN latency or index memory becomes the bottleneck. Keep Redis private and optional for local mode. Keep Chroma private behind network-level controls; the Compose example does not expose it publicly.
+Use request latency, queue age and database connection utilization to size API, worker and database capacity. Redis is optional in standalone development. An operator can configure a private Chroma server after reviewing the deployment requirements in [Security](SECURITY.md).
 
-For one VM, terminate HTTPS at a reverse proxy, restrict inbound traffic, replace the development DB password, use host-managed secrets, back up PostgreSQL and Chroma volumes, and test restores. A cloud option is private EC2 app/worker instances, S3 encrypted object storage with short-lived upload/download access, RDS PostgreSQL, private subnets, and a managed Redis-compatible service. The current code stores uploads on a shared local volume, so S3 is an explicit production migration; do not launch paid resources without review.
+For one host, terminate HTTPS at a reverse proxy, restrict inbound traffic, use per-environment secrets, back up PostgreSQL and uploads together, and test restores. The current code stores uploads on a shared volume. Multi-host workers need shared storage with equivalent semantics before they can process jobs reliably.
 
 ### Example AWS cost worksheet
 

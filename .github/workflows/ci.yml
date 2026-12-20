@@ -5,6 +5,15 @@ permissions:
   contents: read
 
 jobs:
+  demo-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test browser search
+        run: node --test tests/demo-search.test.mjs
   test:
     runs-on: ubuntu-latest
     steps:
@@ -55,7 +64,24 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   container:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
-        run: docker build -f Dockerfile.meetintel -t meetintel-ci .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and start PostgreSQL, Redis, API, worker and UI
+        run: |
+          python -m pip install python-dotenv
+          python -m meetintel init-dev
+          docker compose --env-file .meetintel.env up --build --wait --wait-timeout 180
+      - name: Verify the full stack over HTTP
+        run: |
+          python -m pip install requests numpy rank-bm25 httpx
+          python -m evaluation.smoke --output "$RUNNER_TEMP/meetintel-smoke.json"
+      - name: Print service status on failure
+        if: failure()
+        run: docker compose --env-file .meetintel.env logs --tail=100
+      - name: Remove disposable CI services and volumes
+        if: always()
+        run: docker compose --env-file .meetintel.env down --volumes

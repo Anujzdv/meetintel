@@ -1,7 +1,12 @@
 """Exercise Streamlit navigation and chat against a fake HTTP API."""
 
+import tomllib
+from pathlib import Path
+
 import requests
 from streamlit.testing.v1 import AppTest
+
+from meetintel.config import Settings
 
 
 class Response:
@@ -73,3 +78,8 @@ def test_sign_in_screen_renders():
     app = AppTest.from_file("../meetintel_ui.py").run()
     assert not app.exception
     assert len(app.text_input) == 5
+
+
+def test_streamlit_upload_limit_matches_api():
+    config = tomllib.loads((Path(__file__).resolve().parents[1] / ".streamlit/config.toml").read_text())
+    assert config["server"]["maxUploadSize"] * 1024 * 1024 == Settings().max_upload
