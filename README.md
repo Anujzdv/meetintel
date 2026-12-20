@@ -49,6 +49,20 @@ The [legacy Streamlit demo and screenshots](docs/legacy-run.md) are kept for ref
 
 ![Three search results with citations and the highlighted excerpt in the original transcript](docs/screenshots/meetintel-live-citations.jpg)
 
+### Add meeting
+
+**Audio file (WAV)**
+
+![MeetIntel Add meeting form with a WAV recording selected](docs/screenshots/meetintel-add-meeting-audio.jpg)
+
+**Video file (MP4)**
+
+![MeetIntel Add meeting form with an MP4 recording selected](docs/screenshots/meetintel-add-meeting-video.jpg)
+
+**Meeting link with a pasted transcript**
+
+![MeetIntel Add meeting form with a sample meeting URL and transcript](docs/screenshots/meetintel-add-meeting-link.jpg)
+
 ## Run the full application locally
 
 Use Python 3.11. FFmpeg is required for audio and video files. Text uploads and excerpt-based answers work without provider keys. The first search or indexing run may download the embedding model.

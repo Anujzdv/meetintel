@@ -1,4 +1,5 @@
-FROM python:3.11-slim
+# Use the Docker Official Image mirrored on ECR Public for anonymous CI pulls.
+FROM public.ecr.aws/docker/library/python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HF_HOME=/models/huggingface XDG_CACHE_HOME=/models/cache \
